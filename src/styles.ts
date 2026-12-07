@@ -8,6 +8,7 @@ export const styles = StyleSheet.create({
     active: { backgroundColor: '#000000' },
     text: { fontSize: 24, color: '#000000' },
     activeText: { fontSize: 24, color: '#ffffff' },
+    section: { alignSelf: 'stretch', alignItems: 'center', gap: 24, padding: 24, borderWidth: 1, borderRadius: 12 },
     checkbox: { width: 40, height: 40, borderWidth: 2, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
     disabled: { opacity: 0.3 },
 });

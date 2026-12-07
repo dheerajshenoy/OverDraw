@@ -41,6 +41,7 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
     const [message, setMessage] = useState('');
     const [busy, setBusy] = useState(false);
     const [showPreview, setShowPreview] = useState(true);
+    const [showSettings, setShowSettings] = useState(false);
 
     const [layers, setLayers] = useState<{ label: string; value: number }[]>([]);
     const [layer, setLayer] = useState<number | null>(null);
@@ -95,23 +96,32 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
             </Pressable>
 
             {children}
-            <Choice title="Margin" items={MARGINS} selected={margin} onSelect={setMargin} />
 
-            <Choice
-                title="Width"
-                items={PEN_WIDTHS}
-                selected={pen.penWidth}
-                onSelect={penWidth => setPen({ ...pen, penWidth })}
-            />
-            <Choice
-                title="Colour"
-                items={PEN_COLORS}
-                selected={pen.penColor}
-                onSelect={penColor => setPen({ ...pen, penColor })}
-            />
-
-            {layers.length > 0 && (
-                <Choice title="Layer" items={layers} selected={layer} onSelect={setLayer} />
+            <Pressable
+                style={styles.button}
+                onPress={() => setShowSettings(!showSettings)}
+                accessibilityState={{ expanded: showSettings }}>
+                <Text style={styles.text}>Settings {showSettings ? '▲' : '▼'}</Text>
+            </Pressable>
+            {showSettings && (
+                <View style={styles.section}>
+                    <Choice
+                        title="Width"
+                        items={PEN_WIDTHS}
+                        selected={pen.penWidth}
+                        onSelect={penWidth => setPen({ ...pen, penWidth })}
+                    />
+                    <Choice
+                        title="Colour"
+                        items={PEN_COLORS}
+                        selected={pen.penColor}
+                        onSelect={penColor => setPen({ ...pen, penColor })}
+                    />
+                    <Choice title="Margin" items={MARGINS} selected={margin} onSelect={setMargin} />
+                    {layers.length > 0 && (
+                        <Choice title="Layer" items={layers} selected={layer} onSelect={setLayer} />
+                    )}
+                </View>
             )}
 
             <Pressable
