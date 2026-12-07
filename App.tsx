@@ -7,6 +7,7 @@ import { HexScreen } from './src/HexScreen';
 import { MazeScreen } from './src/MazeScreen';
 import { CatalogScreen } from './src/CatalogScreen';
 import { CATALOG } from './src/catalog';
+import { withFeedback } from './src/styles';
 
 // Patterns with their own screen. Simpler ones are listed in src/catalog.ts.
 const PATTERNS = [
@@ -30,7 +31,7 @@ function App(): React.JSX.Element {
     return (
         <View style={styles.container}>
             <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
-            <Pressable style={styles.closeButton} onPress={() => PluginManager.closePluginView()}>
+            <Pressable style={withFeedback(styles.closeButton)} onPress={() => PluginManager.closePluginView()}>
                 <Text style={styles.closeText}>✕</Text>
             </Pressable>
 
@@ -39,7 +40,7 @@ function App(): React.JSX.Element {
             ) : (
                 <ScrollView contentContainerStyle={styles.cards}>
                     {PATTERNS.map(p => (
-                        <Pressable key={p.id} style={styles.card} onPress={() => setOpenId(p.id)}>
+                        <Pressable key={p.id} style={withFeedback(styles.card)} onPress={() => setOpenId(p.id)}>
                             <Text style={styles.cardTitle}>{p.title}</Text>
                             <Text style={styles.cardText}>{p.description}</Text>
                         </Pressable>

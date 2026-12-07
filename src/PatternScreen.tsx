@@ -4,7 +4,7 @@ import { PluginManager } from 'sn-plugin-lib';
 import { getPageLayers, insertPattern, Pattern, PenOptions } from './pattern';
 import { Choice } from './Choice';
 import { Preview } from './Preview';
-import { styles } from './styles';
+import { styles, withFeedback } from './styles';
 
 // Values are for sn-plugin-lib's Geometry.
 const PEN_WIDTHS = [
@@ -91,14 +91,14 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
 
     return (
         <ScrollView contentContainerStyle={styles.screen}>
-            <Pressable style={[styles.button, styles.back]} onPress={onBack} disabled={busy}>
+            <Pressable style={withFeedback(styles.button, styles.back)} onPress={onBack} disabled={busy}>
                 <Text style={styles.text}>← Back</Text>
             </Pressable>
 
             {children}
 
             <Pressable
-                style={styles.button}
+                style={withFeedback(styles.button)}
                 onPress={() => setShowSettings(!showSettings)}
                 accessibilityState={{ expanded: showSettings }}>
                 <Text style={styles.text}>Settings {showSettings ? '▲' : '▼'}</Text>
@@ -125,7 +125,7 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
             )}
 
             <Pressable
-                style={styles.row}
+                style={withFeedback(styles.row)}
                 onPress={() => setShowPreview(!showPreview)}
                 disabled={busy}
                 accessibilityRole="checkbox"
@@ -140,12 +140,12 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
 
             <View style={styles.row}>
                 {showPreview && (
-                    <Pressable style={styles.button} onPress={generate} disabled={busy}>
+                    <Pressable style={withFeedback(styles.button)} onPress={generate} disabled={busy}>
                         <Text style={styles.text}>Generate Pattern</Text>
                     </Pressable>
                 )}
                 <Pressable
-                    style={[styles.button, !canApply && styles.disabled]}
+                    style={withFeedback(styles.button, !canApply && styles.disabled)}
                     onPress={apply}
                     disabled={!canApply}>
                     <Text style={styles.text}>Apply Pattern</Text>

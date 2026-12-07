@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { styles } from './styles';
+import { styles, withFeedback } from './styles';
 
 // A row of buttons where exactly one is selected.
 export function Choice<T>({ title, items, selected, onSelect }: {
@@ -17,7 +17,7 @@ export function Choice<T>({ title, items, selected, onSelect }: {
                 return (
                     <Pressable
                         key={item.label}
-                        style={[styles.button, active && styles.active]}
+                        style={withFeedback(styles.button, active && styles.active)}
                         onPress={() => onSelect(item.value)}>
                         <Text style={active ? styles.activeText : styles.text}>{item.label}</Text>
                     </Pressable>
