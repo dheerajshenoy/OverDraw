@@ -12,6 +12,8 @@ function check<T>(label: string, response: unknown) {
 export type Point = { x: number; y: number };
 export type Pattern = { width: number; height: number; triangles: Point[][] };
 
+export type TruchetOptions = { shapes: 'triangles' | 'arcs' | 'mixed'; tileSize: number };
+
 // A quarter disc: the centre corner, then points along a curve between its two neighbours.
 function quarterArc(centre: Point, a: Point, b: Point, segments = 8): Point[] {
     const points = [centre];
@@ -26,10 +28,9 @@ function quarterArc(centre: Point, a: Point, b: Point, segments = 8): Point[] {
 }
 
 // Only computes the shapes; nothing is written to the note.
-export async function generateTruchetTiles(): Promise<Pattern> {
+export async function generateTruchetTiles({ shapes, tileSize }: TruchetOptions): Promise<Pattern> {
     const { width, height } = await getCurrentPage();
 
-    const tileSize = 200;
     const cols = Math.max(1, Math.round(width / tileSize));
     const rows = Math.max(1, Math.round(height / tileSize));
 
@@ -51,7 +52,7 @@ export async function generateTruchetTiles(): Promise<Pattern> {
             ];
 
             const k = Math.floor(Math.random() * 4); // which of the 4 rotations
-            if (Math.random() < 0.5) {
+            if (shapes === 'triangles' || (shapes === 'mixed' && Math.random() < 0.5)) {
                 // Dropping one corner leaves a triangle.
                 triangles.push(corners.filter((_, i) => i !== k));
             } else {

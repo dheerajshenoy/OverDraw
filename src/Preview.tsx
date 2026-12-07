@@ -1,8 +1,6 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Pattern, Point } from './pattern';
-
-const PREVIEW_WIDTH = 300;
 
 // React Native has no line element, so draw a thin View and rotate it.
 function Line({ from, to }: { from: Point; to: Point }) {
@@ -23,10 +21,15 @@ function Line({ from, to }: { from: Point; to: Point }) {
 }
 
 export function Preview({ pattern }: { pattern: Pattern }) {
-    const scale = PREVIEW_WIDTH / pattern.width;
+    const screen = useWindowDimensions();
+    // Fit within 80% of the screen's width and 45% of its height.
+    const scale = Math.min(
+        (screen.width * 0.8) / pattern.width,
+        (screen.height * 0.45) / pattern.height,
+    );
 
     return (
-        <View style={[styles.page, { height: pattern.height * scale }]}>
+        <View style={[styles.page, { width: pattern.width * scale, height: pattern.height * scale }]}>
             {pattern.triangles.map((triangle, t) =>
                 triangle.map((point, i) => {
                     const next = triangle[(i + 1) % triangle.length];
@@ -45,7 +48,6 @@ export function Preview({ pattern }: { pattern: Pattern }) {
 
 const styles = StyleSheet.create({
     page: {
-        width: PREVIEW_WIDTH,
         backgroundColor: '#ffffff',
         // An outline, unlike a border, doesn't shift the children.
         outlineWidth: 1,

@@ -1,77 +1,37 @@
 import React, { useState } from 'react';
-import {
-    StatusBar,
-    StyleSheet,
-    Text,
-    useColorScheme,
-    View,
-    Pressable,
-} from 'react-native';
+import { StatusBar, StyleSheet, Text, View, Pressable } from 'react-native';
 import { PluginManager } from 'sn-plugin-lib';
-import { generateTruchetTiles, insertPattern, Pattern } from './src/pattern';
-import { Preview } from './src/Preview';
+import { TruchetScreen } from './src/TruchetScreen';
+
+// Add an entry here for each new pattern.
+const PATTERNS = [
+    { id: 'truchet', title: 'Truchet Tiles', description: 'Random triangles and arcs', Screen: TruchetScreen },
+];
 
 function App(): React.JSX.Element {
-    const isDarkMode = useColorScheme() === 'dark';
-
-    const [message, setMessage] = useState('');
-
-    const [pattern, setPattern] = useState<Pattern | null>(null);
-    const [busy, setBusy] = useState(false);
-
-    // Shared by both buttons: blocks double taps and shows errors on screen.
-    const run = async (task: () => Promise<void>) => {
-        setBusy(true);
-        setMessage('Working...');
-        try {
-            await task();
-            setMessage('');
-        } catch (error) {
-            console.error(error);
-            setMessage(String(error));
-        } finally {
-            setBusy(false);
-        }
-    };
-
-    const generatePattern = () => run(async () => {
-        setPattern(await generateTruchetTiles());
-    });
-
-    const applyPattern = () => run(async () => {
-        await insertPattern(pattern!);
-        PluginManager.closePluginView();
-    });
-
-    const handleClose = () => {
-        PluginManager.closePluginView();
-    };
+    // null means the card list is showing.
+    const [openId, setOpenId] = useState<string | null>(null);
+    const open = PATTERNS.find(p => p.id === openId);
 
     return (
         <View style={styles.container}>
-            <Pressable style={styles.closeButton} onPress={handleClose}>
-                <Text style={[styles.closeText, { color: isDarkMode ? '#ffffff' : '#000000' }]}>✕</Text>
+            <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
+            <Pressable style={styles.closeButton} onPress={() => PluginManager.closePluginView()}>
+                <Text style={styles.closeText}>✕</Text>
             </Pressable>
-            <StatusBar
-                barStyle={isDarkMode ? 'light-content' : 'dark-content'}
-                backgroundColor={isDarkMode ? '#000000' : '#ffffff'}
-            />
 
-            {pattern && <Preview pattern={pattern} />}
-
-            <View style={styles.btnContainer}>
-                <Pressable style={styles.button} onPress={generatePattern} disabled={busy}>
-                    <Text style={styles.buttonText}>Generate Pattern</Text>
-                </Pressable>
-                <Pressable
-                    style={[styles.button, (!pattern || busy) && styles.disabled]}
-                    onPress={applyPattern}
-                    disabled={!pattern || busy}>
-                    <Text style={styles.buttonText}>Apply Pattern</Text>
-                </Pressable>
-            </View>
-
-            <Text selectable style={styles.message}>{message}</Text>
+            {open ? (
+                <open.Screen onBack={() => setOpenId(null)} />
+            ) : (
+                <View style={styles.cards}>
+                    {PATTERNS.map(p => (
+                        <Pressable key={p.id} style={styles.card} onPress={() => setOpenId(p.id)}>
+                            <Text style={styles.cardTitle}>{p.title}</Text>
+                            <Text style={styles.cardText}>{p.description}</Text>
+                        </Pressable>
+                    ))}
+                </View>
+            )}
         </View>
     );
 }
@@ -79,53 +39,20 @@ function App(): React.JSX.Element {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
+        paddingTop: 90, // leaves room for the close button
         backgroundColor: '#ffffff',
     },
-
     closeButton: {
         position: 'absolute',
         top: 12,
         right: 12,
-        paddingHorizontal: 10,
-        paddingVertical: 6,
-        borderRadius: 16,
+        padding: 20,
     },
-
-    closeText: {
-        fontSize: 18,
-        fontWeight: '600',
-    },
-
-    message: {
-        marginTop: 20,
-        paddingHorizontal: 20,
-        fontSize: 16,
-        color: '#000000',
-        textAlign: 'center',
-    },
-
-    button: {
-        paddingHorizontal: 20,
-        paddingVertical: 10,
-        borderRadius: 8,
-        borderWidth: 1,
-    },
-
-    buttonText: {
-        color: '#000000',
-    },
-
-    disabled: {
-        opacity: 0.3,
-    },
-
-    btnContainer: {
-        flexDirection: 'row',
-        gap: 20,
-        marginTop: 20,
-    },
+    closeText: { fontSize: 32, fontWeight: '600', color: '#000000' },
+    cards: { gap: 24, paddingHorizontal: 32 },
+    card: { padding: 32, gap: 12, borderWidth: 2, borderRadius: 16 },
+    cardTitle: { fontSize: 32, fontWeight: '600', color: '#000000' },
+    cardText: { fontSize: 24, color: '#000000' },
 });
 
 export default App;

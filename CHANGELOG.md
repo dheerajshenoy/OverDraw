@@ -1,3 +1,11 @@
 # CHANGELOG
 
 ## 0.0.1
+
+- Truchet tile patterns made of triangles and quarter arcs, filling the whole page
+- Card list for choosing a pattern
+- Options for shapes (triangles, arcs, mixed) and tile size
+- Preview before inserting; the note changes only on Apply
+- Tiles are inserted in one batch
+- Errors are shown on the plugin screen
+- `dev.sh` script for building, installing, hot reloading and reading logs
