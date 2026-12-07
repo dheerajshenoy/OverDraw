@@ -3,11 +3,15 @@ import { StatusBar, StyleSheet, Text, View, Pressable } from 'react-native';
 import { PluginManager } from 'sn-plugin-lib';
 import { TruchetScreen } from './src/TruchetScreen';
 import { VoronoiScreen } from './src/VoronoiScreen';
+import { HexScreen } from './src/HexScreen';
+import { MazeScreen } from './src/MazeScreen';
 
 // Add an entry here for each new pattern.
 const PATTERNS = [
     { id: 'truchet', title: 'Truchet Tiles', description: 'Random triangles and arcs', Screen: TruchetScreen },
     { id: 'voronoi', title: 'Voronoi Cells', description: 'Random irregular cells', Screen: VoronoiScreen },
+    { id: 'hex', title: 'Hexagonal Grid', description: 'Evenly tiled hexagons', Screen: HexScreen },
+    { id: 'maze', title: 'Maze', description: 'A random maze to solve', Screen: MazeScreen },
 ];
 
 function App(): React.JSX.Element {

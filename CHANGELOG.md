@@ -4,6 +4,8 @@
 
 - Truchet tile patterns made of triangles and quarter arcs, filling the whole page
 - Voronoi cell pattern with a choice of cell count
+- Hexagonal grid pattern with a choice of size
+- Maze pattern with an entrance, an exit and a choice of cell size
 - Card list for choosing a pattern
 - Options for shapes (triangles, arcs, mixed) and tile size
 - Pen options for type, width and colour; the preview shows width and colour

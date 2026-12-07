@@ -1,6 +1,7 @@
 import { Element, PluginCommAPI, PluginFileAPI, PluginNoteAPI } from 'sn-plugin-lib';
 import { ApiResponse, getCurrentPage } from './utils';
-import { voronoiCells } from './voronoi';
+import { hexCells, voronoiCells } from './voronoi';
+import { mazeWalls } from './maze';
 
 function check<T>(label: string, response: unknown) {
     const res = response as ApiResponse<T>;
@@ -72,6 +73,16 @@ export async function generateVoronoi(count: number): Promise<Pattern> {
     return { width, height, shapes: voronoiCells(width, height, count) };
 }
 
+export async function generateHexGrid(size: number): Promise<Pattern> {
+    const { width, height } = await getCurrentPage();
+    return { width, height, shapes: hexCells(width, height, size) };
+}
+
+export async function generateMaze(cellSize: number): Promise<Pattern> {
+    const { width, height } = await getCurrentPage();
+    return { width, height, shapes: mazeWalls(width, height, cellSize) };
+}
+
 export async function insertPattern({ shapes }: Pattern, pen: PenOptions) {
     const { path, page } = await getCurrentPage();
     const elements: Element[] = [];
@@ -82,10 +93,12 @@ export async function insertPattern({ shapes }: Pattern, pen: PenOptions) {
             await PluginCommAPI.createElement(Element.TYPE_GEO),
         );
         element.pageNum = page;
+        // Two points make a line; anything more is a closed polygon.
+        const isLine = shape.length === 2;
         element.geometry = {
-            type: 'GEO_polygon',
+            type: isLine ? 'straightLine' : 'GEO_polygon',
             ...pen,
-            points: [...shape, shape[0]], // repeat the first point to close it
+            points: isLine ? shape : [...shape, shape[0]], // repeat the first point to close it
             showLassoAfterInsert: false,
             ellipseCenterPoint: null,
             ellipseMajorAxisRadius: 0,

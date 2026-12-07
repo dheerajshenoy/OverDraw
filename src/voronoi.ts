@@ -30,7 +30,23 @@ export function voronoiCells(width: number, height: number, count: number): Poin
         y: Math.random() * (height - 1),
     }));
 
-    return seeds.map(seed => {
+    return cellsAround(seeds, width, height);
+}
+
+// Seeds on a staggered grid give Voronoi cells that are regular hexagons.
+export function hexCells(width: number, height: number, size: number): Point[][] {
+    const rowHeight = (size * Math.sqrt(3)) / 2;
+    const seeds: Point[] = [];
+    for (let row = 0; (row - 1) * rowHeight < height; row++) {
+        for (let x = row % 2 ? size / 2 : 0; x < width + size / 2; x += size) {
+            seeds.push({ x, y: row * rowHeight });
+        }
+    }
+    return cellsAround(seeds, width, height);
+}
+
+function cellsAround(seeds: Point[], width: number, height: number): Point[][] {
+    const cells = seeds.map(seed => {
         // Start with the whole page and cut it down once for every other seed.
         let cell: Point[] = [
             { x: 0, y: 0 },
@@ -43,6 +59,13 @@ export function voronoiCells(width: number, height: number, count: number): Poin
                 cell = clip(cell, seed, other);
             }
         }
-        return cell.map(p => ({ x: Math.round(p.x), y: Math.round(p.y) }));
+        const rounded = cell.map(p => ({ x: Math.round(p.x), y: Math.round(p.y) }));
+        // Rounding can leave repeated points; drop them.
+        return rounded.filter((p, i) => {
+            const next = rounded[(i + 1) % rounded.length];
+            return p.x !== next.x || p.y !== next.y;
+        });
     });
+    // Seeds just off the page may have little or nothing left.
+    return cells.filter(cell => cell.length >= 3);
 }
