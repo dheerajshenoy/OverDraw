@@ -30,7 +30,7 @@ export const CATALOG: Entry[] = [
         choices: three(AMOUNT, [10, 25, 50]), initial: 25, make: g.randomChords },
     { id: 'packing', title: 'Circle Packing', description: 'Circles that do not overlap', option: 'Circles',
         choices: three(AMOUNT, [40, 100, 200]), initial: 100, make: g.circlePacking },
-    { id: 'mandala', title: 'Mandala Guide', description: 'Rings and spokes', option: 'Symmetry',
+    { id: 'mandala', title: 'Mandala Guide', description: 'Layered petals and beads', option: 'Symmetry',
         choices: three(['6', '8', '12'], [6, 8, 12]), initial: 8, make: g.mandala },
     { id: 'subdivision', title: 'Subdivision', description: 'Random rectangles', option: 'Splits',
         choices: three(AMOUNT, [3, 5, 7]), initial: 5, make: g.subdivision },

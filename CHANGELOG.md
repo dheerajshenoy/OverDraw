@@ -7,7 +7,8 @@
 - Hexagonal grid pattern with a choice of size
 - Maze pattern with an entrance, an exit and a choice of cell size
 - Dot grid, isometric grid and perspective grid guides
-- Concentric circle, circle packing and mandala patterns
+- Concentric circle and circle packing patterns
+- Mandala pattern with random layers of petals, points, diamonds, scallops and beads
 - Random chord, subdivision and flow field patterns
 - Scrollable card list for choosing a pattern
 - Options for shapes (triangles, arcs, mixed) and tile size

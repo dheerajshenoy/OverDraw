@@ -121,21 +121,80 @@ export function circlePacking(width: number, height: number, count: number): Sha
     return circles;
 }
 
+// Builds rings outwards from the centre, each repeating one motif `symmetry` times.
 export function mandala(width: number, height: number, symmetry: number): Shape[] {
     const cx = width / 2;
     const cy = height / 2;
     const max = Math.min(width, height) / 2 - 10;
-    const shapes: Shape[] = [];
+    const step = (2 * Math.PI) / symmetry;
+    const polar = (r: number, angle: number) =>
+        point(cx + r * Math.cos(angle), cy + r * Math.sin(angle));
 
-    for (let ring = 1; ring <= 5; ring++) {
-        shapes.push(circle(cx, cy, (max * ring) / 5));
-    }
-    for (let i = 0; i < symmetry; i++) {
-        const angle = (i / symmetry) * 2 * Math.PI;
-        shapes.push([
-            point(cx, cy),
-            point(cx + max * Math.cos(angle), cy + max * Math.sin(angle)),
-        ]);
+    // A pointed leaf from radius `inner` to `outer`, widest in the middle.
+    const petal = (inner: number, outer: number, angle: number, spread: number): Point[] => {
+        const side = (sign: number) =>
+            Array.from({ length: 9 }, (_, i) => {
+                const t = i / 8;
+                return polar(inner + (outer - inner) * t, angle + sign * spread * Math.sin(Math.PI * t));
+            });
+        return [...side(1), ...side(-1).slice(1, -1).reverse()];
+    };
+
+    // Each motif fills the band between two radii at one angle.
+    const motifs: ((inner: number, outer: number, angle: number) => Shape[])[] = [
+        // Petal with a smaller petal inside.
+        (inner, outer, angle) => [
+            petal(inner, outer, angle, step / 2),
+            petal(inner + (outer - inner) * 0.2, outer - (outer - inner) * 0.2, angle, step / 4),
+        ],
+        // Pointed tooth.
+        (inner, outer, angle) => [
+            [polar(inner, angle - step / 2), polar(outer, angle), polar(inner, angle + step / 2)],
+        ],
+        // Diamond.
+        (inner, outer, angle) => {
+            const middle = (inner + outer) / 2;
+            return [[
+                polar(inner, angle), polar(middle, angle + step / 3),
+                polar(outer, angle), polar(middle, angle - step / 3),
+            ]];
+        },
+        // Scallop: a rounded arch, traced there and back so it stays open.
+        (inner, outer, angle) => {
+            const arch = Array.from({ length: 13 }, (_, i) => {
+                const t = i / 12;
+                return polar(inner + (outer - inner) * Math.sin(Math.PI * t), angle + (t - 0.5) * step);
+            });
+            return [[...arch, ...arch.slice(1, -1).reverse()]];
+        },
+        // Bead, small enough not to touch its neighbours.
+        (inner, outer, angle) => {
+            const middle = (inner + outer) / 2;
+            const centre = polar(middle, angle);
+            const radius = Math.min((outer - inner) / 2, middle * Math.sin(step / 2)) * 0.9;
+            return [circle(centre.x, centre.y, radius), circle(centre.x, centre.y, radius / 2)];
+        },
+    ];
+
+    const shapes: Shape[] = [circle(cx, cy, max * 0.05), circle(cx, cy, max * 0.12)];
+    const bands = [0.12, 0.34, 0.52, 0.68, 0.84, 1];
+    let previous = -1;
+
+    for (let band = 0; band < bands.length - 1; band++) {
+        const inner = max * bands[band];
+        const outer = max * bands[band + 1];
+        // Never use the same motif twice in a row.
+        let choice = Math.floor(random(0, previous < 0 ? motifs.length : motifs.length - 1));
+        if (previous >= 0 && choice >= previous) {
+            choice++;
+        }
+        previous = choice;
+        // Offset every other ring so motifs sit between the ones below.
+        const offset = band % 2 ? step / 2 : 0;
+        for (let i = 0; i < symmetry; i++) {
+            shapes.push(...motifs[choice](inner, outer, i * step + offset));
+        }
+        shapes.push(circle(cx, cy, outer));
     }
     return shapes;
 }
