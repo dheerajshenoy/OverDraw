@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#000" stroke-width="3" stroke-linejoin="round">
+  <rect x="4" y="4" width="40" height="40" rx="3"/>
+  <!-- Four Truchet tiles: quarter arcs and a triangle -->
+  <path d="M4 24 A20 20 0 0 0 24 4"/>
+  <path d="M24 4 L44 24 L24 24 Z"/>
+  <path d="M4 24 A20 20 0 0 1 24 44"/>
+  <path d="M24 44 A20 20 0 0 1 44 24"/>
+</svg>

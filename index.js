@@ -14,7 +14,7 @@ PluginManager.init();
 
 PluginManager.registerButton(1, ['NOTE'], {
     id: 100,
-    name: 'Side Button',
+    name: 'Overdraw',
     icon: Image.resolveAssetSource(
         require('./assets/icon.png'),
     ).uri,

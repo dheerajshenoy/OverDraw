@@ -1,7 +1,7 @@
 {
     "name": "Overdraw",
     "desc": "Plugin for generating random patterns for drawing over",
-    "iconPath": "",
+    "iconPath": "assets/icon.png",
     "versionName": "0.0.1",
     "versionCode": "1",
     "pluginID": "w04uxdkgf8b9pakl",
