@@ -1,5 +1,6 @@
 import { Element, PluginCommAPI, PluginFileAPI, PluginNoteAPI } from 'sn-plugin-lib';
 import { ApiResponse, getCurrentPage } from './utils';
+import { voronoiCells } from './voronoi';
 
 function check<T>(label: string, response: unknown) {
     const res = response as ApiResponse<T>;
@@ -10,7 +11,7 @@ function check<T>(label: string, response: unknown) {
 }
 
 export type Point = { x: number; y: number };
-export type Pattern = { width: number; height: number; triangles: Point[][] };
+export type Pattern = { width: number; height: number; shapes: Point[][] };
 
 export type TruchetOptions = { shapes: 'triangles' | 'arcs' | 'mixed'; tileSize: number };
 
@@ -36,7 +37,7 @@ export async function generateTruchetTiles({ shapes, tileSize }: TruchetOptions)
     const cols = Math.max(1, Math.round(width / tileSize));
     const rows = Math.max(1, Math.round(height / tileSize));
 
-    const triangles: Point[][] = [];
+    const tiles: Point[][] = [];
 
     for (let row = 0; row < rows; row++) {
         for (let col = 0; col < cols; col++) {
@@ -56,21 +57,26 @@ export async function generateTruchetTiles({ shapes, tileSize }: TruchetOptions)
             const k = Math.floor(Math.random() * 4); // which of the 4 rotations
             if (shapes === 'triangles' || (shapes === 'mixed' && Math.random() < 0.5)) {
                 // Dropping one corner leaves a triangle.
-                triangles.push(corners.filter((_, i) => i !== k));
+                tiles.push(corners.filter((_, i) => i !== k));
             } else {
-                triangles.push(quarterArc(corners[k], corners[(k + 1) % 4], corners[(k + 3) % 4]));
+                tiles.push(quarterArc(corners[k], corners[(k + 1) % 4], corners[(k + 3) % 4]));
             }
         }
     }
 
-    return { width, height, triangles };
+    return { width, height, shapes: tiles };
 }
 
-export async function insertPattern({ triangles }: Pattern, pen: PenOptions) {
+export async function generateVoronoi(count: number): Promise<Pattern> {
+    const { width, height } = await getCurrentPage();
+    return { width, height, shapes: voronoiCells(width, height, count) };
+}
+
+export async function insertPattern({ shapes }: Pattern, pen: PenOptions) {
     const { path, page } = await getCurrentPage();
     const elements: Element[] = [];
 
-    for (const triangle of triangles) {
+    for (const shape of shapes) {
         const element = check<Element>(
             'createElement',
             await PluginCommAPI.createElement(Element.TYPE_GEO),
@@ -79,7 +85,7 @@ export async function insertPattern({ triangles }: Pattern, pen: PenOptions) {
         element.geometry = {
             type: 'GEO_polygon',
             ...pen,
-            points: [...triangle, triangle[0]], // repeat the first point to close it
+            points: [...shape, shape[0]], // repeat the first point to close it
             showLassoAfterInsert: false,
             ellipseCenterPoint: null,
             ellipseMajorAxisRadius: 0,

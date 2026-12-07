@@ -1,0 +1,113 @@
+import React, { useState } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { PluginManager } from 'sn-plugin-lib';
+import { insertPattern, Pattern, PenOptions } from './pattern';
+import { Choice } from './Choice';
+import { Preview } from './Preview';
+import { styles } from './styles';
+
+// Values are the ones sn-plugin-lib documents for Geometry.
+const PEN_TYPES = [
+    { label: 'Fineliner', value: 10 },
+    { label: 'Pressure', value: 1 },
+    { label: 'Marker', value: 11 },
+    { label: 'Calligraphy', value: 15 },
+];
+
+const PEN_WIDTHS = [
+    { label: 'Thin', value: 200 },
+    { label: 'Medium', value: 400 },
+    { label: 'Thick', value: 700 },
+];
+
+const PEN_COLORS = [
+    { label: 'Black', value: 0x00 },
+    { label: 'Dark gray', value: 0x9d },
+    { label: 'Light gray', value: 0xc9 },
+];
+
+// Everything the pattern screens share: pen options, preview and buttons.
+export function PatternScreen({ onBack, options, createPattern, children }: {
+    onBack: () => void;
+    options: unknown;
+    createPattern: () => Promise<Pattern>;
+    children: React.ReactNode;
+}) {
+    // Kept apart from the pattern options: changing the pen keeps the same shapes.
+    const [pen, setPen] = useState<PenOptions>({ penType: 10, penWidth: 200, penColor: 0x00 });
+    const [made, setMade] = useState<{ options: unknown; pattern: Pattern } | null>(null);
+    const [message, setMessage] = useState('');
+    const [busy, setBusy] = useState(false);
+
+    // A preview made with different options is outdated, so hide it.
+    const pattern = made && made.options === options ? made.pattern : null;
+
+    // Shared by both buttons: blocks double taps and shows errors on screen.
+    const run = async (task: () => Promise<void>) => {
+        setBusy(true);
+        setMessage('Working...');
+        try {
+            await task();
+            setMessage('');
+        } catch (error) {
+            console.error(error);
+            setMessage(String(error));
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const generate = () => run(async () => {
+        setMade({ options, pattern: await createPattern() });
+    });
+
+    const apply = () => run(async () => {
+        await insertPattern(pattern!, pen);
+        PluginManager.closePluginView();
+    });
+
+    return (
+        <ScrollView contentContainerStyle={styles.screen}>
+            <Pressable style={[styles.button, styles.back]} onPress={onBack} disabled={busy}>
+                <Text style={styles.text}>← Back</Text>
+            </Pressable>
+
+            {children}
+
+            <Choice
+                title="Pen"
+                items={PEN_TYPES}
+                selected={pen.penType}
+                onSelect={penType => setPen({ ...pen, penType })}
+            />
+            <Choice
+                title="Width"
+                items={PEN_WIDTHS}
+                selected={pen.penWidth}
+                onSelect={penWidth => setPen({ ...pen, penWidth })}
+            />
+            <Choice
+                title="Colour"
+                items={PEN_COLORS}
+                selected={pen.penColor}
+                onSelect={penColor => setPen({ ...pen, penColor })}
+            />
+
+            {pattern && <Preview pattern={pattern} pen={pen} />}
+
+            <View style={styles.row}>
+                <Pressable style={styles.button} onPress={generate} disabled={busy}>
+                    <Text style={styles.text}>Generate Pattern</Text>
+                </Pressable>
+                <Pressable
+                    style={[styles.button, (!pattern || busy) && styles.disabled]}
+                    onPress={apply}
+                    disabled={!pattern || busy}>
+                    <Text style={styles.text}>Apply Pattern</Text>
+                </Pressable>
+            </View>
+
+            <Text selectable style={styles.text}>{message}</Text>
+        </ScrollView>
+    );
+}

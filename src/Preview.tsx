@@ -42,12 +42,12 @@ export function Preview({ pattern, pen }: { pattern: Pattern; pen: PenOptions })
 
     return (
         <View style={[styles.page, { width: pattern.width * scale, height: pattern.height * scale }]}>
-            {pattern.triangles.map((triangle, t) =>
-                triangle.map((point, i) => {
-                    const next = triangle[(i + 1) % triangle.length];
+            {pattern.shapes.map((shape, s) =>
+                shape.map((point, i) => {
+                    const next = shape[(i + 1) % shape.length];
                     return (
                         <Line
-                            key={`${t}-${i}`}
+                            key={`${s}-${i}`}
                             thickness={thickness}
                             color={color}
                             from={{ x: point.x * scale, y: point.y * scale }}
