@@ -122,18 +122,29 @@ export async function insertPattern({ shapes }: Pattern, pen: PenOptions) {
     const { path, page } = await getCurrentPage();
     const elements: Element[] = [];
 
-    for (const shape of shapes) {
+    const createOne = async (shape: Shape) => {
         const element = check<Element>(
             'createElement',
             await PluginCommAPI.createElement(Element.TYPE_GEO),
         );
         element.pageNum = page;
         element.geometry = toGeometry(shape, pen);
-        elements.push(element);
-    }
+        return element;
+    };
 
-    // Save first so reloading doesn't drop unsaved handwriting.
-    check('saveCurrentNote', await PluginNoteAPI.saveCurrentNote());
-    check('insertElements', await PluginFileAPI.insertElements(path, page, elements));
-    check('reloadFile', await PluginCommAPI.reloadFile());
+    try {
+        // Create a batch at once instead of waiting for each one in turn.
+        const BATCH = 20;
+        for (let i = 0; i < shapes.length; i += BATCH) {
+            elements.push(...(await Promise.all(shapes.slice(i, i + BATCH).map(createOne))));
+        }
+
+        // Save first so reloading doesn't drop unsaved handwriting.
+        check('saveCurrentNote', await PluginNoteAPI.saveCurrentNote());
+        check('insertElements', await PluginFileAPI.insertElements(path, page, elements));
+        check('reloadFile', await PluginCommAPI.reloadFile());
+    } finally {
+        // Free the native memory held by each element.
+        elements.forEach(element => PluginCommAPI.recycleElement(element.uuid));
+    }
 }

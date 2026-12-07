@@ -27,7 +27,11 @@ function Line({ from, to, thickness, color }: {
     );
 }
 
-export function Preview({ pattern, pen }: { pattern: Pattern; pen: PenOptions }) {
+// memo: redraw only when the pattern or pen changes, not on every screen update.
+export const Preview = React.memo(function Preview({ pattern, pen }: { pattern: Pattern; pen: PenOptions }) {
+    // Edges already drawn, so shared edges don't become two Views.
+    const drawn = new Set<string>();
+
     // Rough on-screen equivalents; the pen type isn't simulated.
     const thickness = pen.penWidth / 200;
     const gray = pen.penColor.toString(16).padStart(2, '0');
@@ -63,6 +67,11 @@ export function Preview({ pattern, pen }: { pattern: Pattern; pen: PenOptions })
                 }
                 return shape.map((point, i) => {
                     const next = shape[(i + 1) % shape.length];
+                    const edge = [`${point.x},${point.y}`, `${next.x},${next.y}`].sort().join(' ');
+                    if (drawn.has(edge)) {
+                        return null;
+                    }
+                    drawn.add(edge);
                     return (
                         <Line
                             key={`${s}-${i}`}
@@ -76,7 +85,7 @@ export function Preview({ pattern, pen }: { pattern: Pattern; pen: PenOptions })
             })}
         </View>
     );
-}
+});
 
 const styles = StyleSheet.create({
     page: {
