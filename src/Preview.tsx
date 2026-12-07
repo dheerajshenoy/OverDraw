@@ -42,8 +42,26 @@ export function Preview({ pattern, pen }: { pattern: Pattern; pen: PenOptions })
 
     return (
         <View style={[styles.page, { width: pattern.width * scale, height: pattern.height * scale }]}>
-            {pattern.shapes.map((shape, s) =>
-                shape.map((point, i) => {
+            {pattern.shapes.map((shape, s) => {
+                if (!Array.isArray(shape)) {
+                    // A square with fully rounded corners is a circle.
+                    const radius = shape.radius * scale;
+                    return (
+                        <View
+                            key={s}
+                            style={[styles.line, {
+                                left: shape.centre.x * scale - radius,
+                                top: shape.centre.y * scale - radius,
+                                width: radius * 2,
+                                height: radius * 2,
+                                borderRadius: radius,
+                                borderWidth: thickness,
+                                borderColor: color,
+                            }]}
+                        />
+                    );
+                }
+                return shape.map((point, i) => {
                     const next = shape[(i + 1) % shape.length];
                     return (
                         <Line
@@ -54,8 +72,8 @@ export function Preview({ pattern, pen }: { pattern: Pattern; pen: PenOptions })
                             to={{ x: next.x * scale, y: next.y * scale }}
                         />
                     );
-                }),
-            )}
+                });
+            })}
         </View>
     );
 }

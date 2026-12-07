@@ -2,6 +2,7 @@ import { Element, PluginCommAPI, PluginFileAPI, PluginNoteAPI } from 'sn-plugin-
 import { ApiResponse, getCurrentPage } from './utils';
 import { hexCells, voronoiCells } from './voronoi';
 import { mazeWalls } from './maze';
+import type { Point, Shape } from './shapes';
 
 function check<T>(label: string, response: unknown) {
     const res = response as ApiResponse<T>;
@@ -11,8 +12,8 @@ function check<T>(label: string, response: unknown) {
     return res.result!;
 }
 
-export type Point = { x: number; y: number };
-export type Pattern = { width: number; height: number; shapes: Point[][] };
+export type { Point };
+export type Pattern = { width: number; height: number; shapes: Shape[] };
 
 export type TruchetOptions = { shapes: 'triangles' | 'arcs' | 'mixed'; tileSize: number };
 
@@ -83,6 +84,40 @@ export async function generateMaze(cellSize: number): Promise<Pattern> {
     return { width, height, shapes: mazeWalls(width, height, cellSize) };
 }
 
+export async function generateFrom(
+    make: (width: number, height: number, value: number) => Shape[],
+    value: number,
+): Promise<Pattern> {
+    const { width, height } = await getCurrentPage();
+    return { width, height, shapes: make(width, height, value) };
+}
+
+function toGeometry(shape: Shape, pen: PenOptions) {
+    const base = {
+        ...pen,
+        showLassoAfterInsert: false,
+        points: [] as Point[],
+        ellipseCenterPoint: null as Point | null,
+        ellipseMajorAxisRadius: 0,
+        ellipseMinorAxisRadius: 0,
+        ellipseAngle: 0,
+    };
+    if (!Array.isArray(shape)) {
+        return {
+            ...base,
+            type: 'GEO_circle',
+            ellipseCenterPoint: shape.centre,
+            ellipseMajorAxisRadius: shape.radius,
+            ellipseMinorAxisRadius: shape.radius,
+        };
+    }
+    if (shape.length === 2) {
+        return { ...base, type: 'straightLine', points: shape };
+    }
+    // Repeat the first point to close the polygon.
+    return { ...base, type: 'GEO_polygon', points: [...shape, shape[0]] };
+}
+
 export async function insertPattern({ shapes }: Pattern, pen: PenOptions) {
     const { path, page } = await getCurrentPage();
     const elements: Element[] = [];
@@ -93,18 +128,7 @@ export async function insertPattern({ shapes }: Pattern, pen: PenOptions) {
             await PluginCommAPI.createElement(Element.TYPE_GEO),
         );
         element.pageNum = page;
-        // Two points make a line; anything more is a closed polygon.
-        const isLine = shape.length === 2;
-        element.geometry = {
-            type: isLine ? 'straightLine' : 'GEO_polygon',
-            ...pen,
-            points: isLine ? shape : [...shape, shape[0]], // repeat the first point to close it
-            showLassoAfterInsert: false,
-            ellipseCenterPoint: null,
-            ellipseMajorAxisRadius: 0,
-            ellipseMinorAxisRadius: 0,
-            ellipseAngle: 0,
-        };
+        element.geometry = toGeometry(shape, pen);
         elements.push(element);
     }
 
