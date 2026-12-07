@@ -13,7 +13,7 @@ export function HexScreen({ onBack }: { onBack: () => void }) {
     const [size, setSize] = useState(200);
 
     return (
-        <PatternScreen onBack={onBack} options={size} createPattern={() => generateHexGrid(size)}>
+        <PatternScreen onBack={onBack} options={size} createPattern={margin => generateHexGrid(size, margin)}>
             <Choice title="Size" items={SIZES} selected={size} onSelect={setSize} />
         </PatternScreen>
     );

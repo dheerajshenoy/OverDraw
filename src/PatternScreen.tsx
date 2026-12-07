@@ -19,17 +19,25 @@ const PEN_COLORS = [
     { label: 'Light gray', value: 0xc9 },
 ];
 
+// In page pixels.
+const MARGINS = [
+    { label: 'None', value: 0 },
+    { label: 'Small', value: 50 },
+    { label: 'Medium', value: 100 },
+    { label: 'Large', value: 200 },
+];
+
 // Everything the pattern screens share: pen options, preview and buttons.
 export function PatternScreen({ onBack, options, createPattern, children }: {
     onBack: () => void;
     options: unknown;
-    createPattern: () => Promise<Pattern>;
+    createPattern: (margin: number) => Promise<Pattern>;
     children: React.ReactNode;
 }) {
     // Kept apart from the pattern options: changing the pen keeps the same shapes.
     // penType is required by the library but has no visible effect, so it stays fixed.
     const [pen, setPen] = useState<PenOptions>({ penType: 10, penWidth: 200, penColor: 0x00 });
-    const [made, setMade] = useState<{ options: unknown; pattern: Pattern } | null>(null);
+    const [made, setMade] = useState<{ options: unknown; margin: number; pattern: Pattern } | null>(null);
     const [message, setMessage] = useState('');
     const [busy, setBusy] = useState(false);
     const [showPreview, setShowPreview] = useState(true);
@@ -47,8 +55,10 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
             .catch(error => setMessage(String(error)));
     }, []);
 
+    const [margin, setMargin] = useState(0);
+
     // A preview made with different options is outdated, so hide it.
-    const pattern = made && made.options === options ? made.pattern : null;
+    const pattern = made && made.options === options && made.margin === margin ? made.pattern : null;
 
     // With the preview on, you have to see a pattern before applying it.
     const canApply = !busy && (!showPreview || pattern !== null);
@@ -69,12 +79,12 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
     };
 
     const generate = () => run(async () => {
-        setMade({ options, pattern: await createPattern() });
+        setMade({ options, margin, pattern: await createPattern(margin) });
     });
 
     const apply = () => run(async () => {
         // Without a preview there may be nothing generated yet, so make one now.
-        await insertPattern(pattern ?? (await createPattern()), pen, layer);
+        await insertPattern(pattern ?? (await createPattern(margin)), pen, layer);
         PluginManager.closePluginView();
     });
 
@@ -85,6 +95,7 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
             </Pressable>
 
             {children}
+            <Choice title="Margin" items={MARGINS} selected={margin} onSelect={setMargin} />
 
             <Choice
                 title="Width"

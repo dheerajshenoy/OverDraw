@@ -13,7 +13,7 @@ export function VoronoiScreen({ onBack }: { onBack: () => void }) {
     const [count, setCount] = useState(80);
 
     return (
-        <PatternScreen onBack={onBack} options={count} createPattern={() => generateVoronoi(count)}>
+        <PatternScreen onBack={onBack} options={count} createPattern={margin => generateVoronoi(count, margin)}>
             <Choice title="Cells" items={COUNTS} selected={count} onSelect={setCount} />
         </PatternScreen>
     );

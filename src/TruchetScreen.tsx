@@ -22,7 +22,7 @@ export function TruchetScreen({ onBack }: { onBack: () => void }) {
         <PatternScreen
             onBack={onBack}
             options={options}
-            createPattern={() => generateTruchetTiles(options)}>
+            createPattern={margin => generateTruchetTiles(options, margin)}>
             <Choice
                 title="Shapes"
                 items={SHAPES}

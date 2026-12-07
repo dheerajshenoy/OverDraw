@@ -13,7 +13,7 @@ export function MazeScreen({ onBack }: { onBack: () => void }) {
     const [cellSize, setSize] = useState(150);
 
     return (
-        <PatternScreen onBack={onBack} options={cellSize} createPattern={() => generateMaze(cellSize)}>
+        <PatternScreen onBack={onBack} options={cellSize} createPattern={margin => generateMaze(cellSize, margin)}>
             <Choice title="Cell size" items={SIZES} selected={cellSize} onSelect={setSize} />
         </PatternScreen>
     );

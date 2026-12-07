@@ -11,7 +11,7 @@ export function CatalogScreen({ entry, onBack }: { entry: Entry; onBack: () => v
         <PatternScreen
             onBack={onBack}
             options={value}
-            createPattern={() => generateFrom(entry.make, value)}>
+            createPattern={margin => generateFrom(entry.make, value, margin)}>
             <Choice title={entry.option} items={entry.choices} selected={value} onSelect={setValue} />
         </PatternScreen>
     );

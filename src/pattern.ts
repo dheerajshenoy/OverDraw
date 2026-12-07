@@ -32,10 +32,18 @@ function quarterArc(centre: Point, a: Point, b: Point, segments = 8): Point[] {
     return points;
 }
 
+// Generates shapes for the area inside the margins, then moves them into place.
 // Only computes the shapes; nothing is written to the note.
-export async function generateTruchetTiles({ shapes, tileSize }: TruchetOptions): Promise<Pattern> {
+async function build(margin: number, make: (width: number, height: number) => Shape[]): Promise<Pattern> {
     const { width, height } = await getCurrentPage();
+    const move = (p: Point) => ({ x: p.x + margin, y: p.y + margin });
+    const shapes = make(width - 2 * margin, height - 2 * margin).map(shape =>
+        Array.isArray(shape) ? shape.map(move) : { ...shape, centre: move(shape.centre) },
+    );
+    return { width, height, shapes };
+}
 
+function truchetTiles(width: number, height: number, { shapes, tileSize }: TruchetOptions): Point[][] {
     const cols = Math.max(1, Math.round(width / tileSize));
     const rows = Math.max(1, Math.round(height / tileSize));
 
@@ -66,30 +74,31 @@ export async function generateTruchetTiles({ shapes, tileSize }: TruchetOptions)
         }
     }
 
-    return { width, height, shapes: tiles };
+    return tiles;
 }
 
-export async function generateVoronoi(count: number): Promise<Pattern> {
-    const { width, height } = await getCurrentPage();
-    return { width, height, shapes: voronoiCells(width, height, count) };
+export function generateTruchetTiles(options: TruchetOptions, margin: number) {
+    return build(margin, (width, height) => truchetTiles(width, height, options));
 }
 
-export async function generateHexGrid(size: number): Promise<Pattern> {
-    const { width, height } = await getCurrentPage();
-    return { width, height, shapes: hexCells(width, height, size) };
+export function generateVoronoi(count: number, margin: number) {
+    return build(margin, (width, height) => voronoiCells(width, height, count));
 }
 
-export async function generateMaze(cellSize: number): Promise<Pattern> {
-    const { width, height } = await getCurrentPage();
-    return { width, height, shapes: mazeWalls(width, height, cellSize) };
+export function generateHexGrid(size: number, margin: number) {
+    return build(margin, (width, height) => hexCells(width, height, size));
 }
 
-export async function generateFrom(
+export function generateMaze(cellSize: number, margin: number) {
+    return build(margin, (width, height) => mazeWalls(width, height, cellSize));
+}
+
+export function generateFrom(
     make: (width: number, height: number, value: number) => Shape[],
     value: number,
-): Promise<Pattern> {
-    const { width, height } = await getCurrentPage();
-    return { width, height, shapes: make(width, height, value) };
+    margin: number,
+) {
+    return build(margin, (width, height) => make(width, height, value));
 }
 
 function toGeometry(shape: Shape, pen: PenOptions) {
