@@ -118,7 +118,16 @@ function toGeometry(shape: Shape, pen: PenOptions) {
     return { ...base, type: 'GEO_polygon', points: [...shape, shape[0]] };
 }
 
-export async function insertPattern({ shapes }: Pattern, pen: PenOptions) {
+// The library doesn't export its Layer type, so list the fields used here.
+type Layer = { layerId: number; name: string; isCurrentLayer: boolean };
+
+export async function getPageLayers(): Promise<Layer[]> {
+    const { path, page } = await getCurrentPage();
+    return check<Layer[]>('getLayers', await PluginFileAPI.getLayers(path, page));
+}
+
+// `layer` is a layerId; null leaves the layer that createElement picks.
+export async function insertPattern({ shapes }: Pattern, pen: PenOptions, layer: number | null) {
     const { path, page } = await getCurrentPage();
     const elements: Element[] = [];
 
@@ -128,6 +137,9 @@ export async function insertPattern({ shapes }: Pattern, pen: PenOptions) {
             await PluginCommAPI.createElement(Element.TYPE_GEO),
         );
         element.pageNum = page;
+        if (layer !== null) {
+            element.layerNum = layer;
+        }
         element.geometry = toGeometry(shape, pen);
         return element;
     };

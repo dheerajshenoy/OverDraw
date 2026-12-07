@@ -13,6 +13,7 @@
 - Scrollable card list for choosing a pattern
 - Options for shapes (triangles, arcs, mixed) and tile size
 - Pen options for width and colour; the preview shows width and colour
+- Option to choose which layer the pattern is added to
 - Preview before inserting, with a checkbox to turn it off; the note changes only on Apply
 - Shapes are inserted in one batch
 - Faster preview and element creation, and element memory is freed after inserting

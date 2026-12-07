@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { PluginManager } from 'sn-plugin-lib';
-import { insertPattern, Pattern, PenOptions } from './pattern';
+import { getPageLayers, insertPattern, Pattern, PenOptions } from './pattern';
 import { Choice } from './Choice';
 import { Preview } from './Preview';
 import { styles } from './styles';
@@ -34,6 +34,19 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
     const [busy, setBusy] = useState(false);
     const [showPreview, setShowPreview] = useState(true);
 
+    const [layers, setLayers] = useState<{ label: string; value: number }[]>([]);
+    const [layer, setLayer] = useState<number | null>(null);
+
+    // Load the page's layers once, when the screen opens.
+    useEffect(() => {
+        getPageLayers()
+            .then(found => {
+                setLayers(found.map(l => ({ label: l.name, value: l.layerId })));
+                setLayer(found.find(l => l.isCurrentLayer)?.layerId ?? null);
+            })
+            .catch(error => setMessage(String(error)));
+    }, []);
+
     // A preview made with different options is outdated, so hide it.
     const pattern = made && made.options === options ? made.pattern : null;
 
@@ -61,7 +74,7 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
 
     const apply = () => run(async () => {
         // Without a preview there may be nothing generated yet, so make one now.
-        await insertPattern(pattern ?? (await createPattern()), pen);
+        await insertPattern(pattern ?? (await createPattern()), pen, layer);
         PluginManager.closePluginView();
     });
 
@@ -85,6 +98,10 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
                 selected={pen.penColor}
                 onSelect={penColor => setPen({ ...pen, penColor })}
             />
+
+            {layers.length > 0 && (
+                <Choice title="Layer" items={layers} selected={layer} onSelect={setLayer} />
+            )}
 
             <Pressable
                 style={styles.row}
