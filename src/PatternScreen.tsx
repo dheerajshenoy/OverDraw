@@ -38,9 +38,13 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
     const [made, setMade] = useState<{ options: unknown; pattern: Pattern } | null>(null);
     const [message, setMessage] = useState('');
     const [busy, setBusy] = useState(false);
+    const [showPreview, setShowPreview] = useState(true);
 
     // A preview made with different options is outdated, so hide it.
     const pattern = made && made.options === options ? made.pattern : null;
+
+    // With the preview on, you have to see a pattern before applying it.
+    const canApply = !busy && (!showPreview || pattern !== null);
 
     // Shared by both buttons: blocks double taps and shows errors on screen.
     const run = async (task: () => Promise<void>) => {
@@ -62,7 +66,8 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
     });
 
     const apply = () => run(async () => {
-        await insertPattern(pattern!, pen);
+        // Without a preview there may be nothing generated yet, so make one now.
+        await insertPattern(pattern ?? (await createPattern()), pen);
         PluginManager.closePluginView();
     });
 
@@ -93,16 +98,30 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
                 onSelect={penColor => setPen({ ...pen, penColor })}
             />
 
-            {pattern && <Preview pattern={pattern} pen={pen} />}
+            <Pressable
+                style={styles.row}
+                onPress={() => setShowPreview(!showPreview)}
+                disabled={busy}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: showPreview }}>
+                <View style={styles.checkbox}>
+                    <Text style={styles.text}>{showPreview ? '✓' : ''}</Text>
+                </View>
+                <Text style={styles.text}>Show preview</Text>
+            </Pressable>
+
+            {showPreview && pattern && <Preview pattern={pattern} pen={pen} />}
 
             <View style={styles.row}>
-                <Pressable style={styles.button} onPress={generate} disabled={busy}>
-                    <Text style={styles.text}>Generate Pattern</Text>
-                </Pressable>
+                {showPreview && (
+                    <Pressable style={styles.button} onPress={generate} disabled={busy}>
+                        <Text style={styles.text}>Generate Pattern</Text>
+                    </Pressable>
+                )}
                 <Pressable
-                    style={[styles.button, (!pattern || busy) && styles.disabled]}
+                    style={[styles.button, !canApply && styles.disabled]}
                     onPress={apply}
-                    disabled={!pattern || busy}>
+                    disabled={!canApply}>
                     <Text style={styles.text}>Apply Pattern</Text>
                 </Pressable>
             </View>

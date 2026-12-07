@@ -12,7 +12,7 @@
 - Scrollable card list for choosing a pattern
 - Options for shapes (triangles, arcs, mixed) and tile size
 - Pen options for type, width and colour; the preview shows width and colour
-- Preview before inserting; the note changes only on Apply
+- Preview before inserting, with a checkbox to turn it off; the note changes only on Apply
 - Tiles are inserted in one batch
 - Errors are shown on the plugin screen
 - `dev.sh` script for building, installing, hot reloading and reading logs
