@@ -12,7 +12,7 @@
 - Random chord, subdivision and flow field patterns
 - Scrollable card list for choosing a pattern
 - Options for shapes (triangles, arcs, mixed) and tile size
-- Pen options for type, width and colour; the preview shows width and colour
+- Pen options for width and colour; the preview shows width and colour
 - Preview before inserting, with a checkbox to turn it off; the note changes only on Apply
 - Shapes are inserted in one batch
 - Faster preview and element creation, and element memory is freed after inserting

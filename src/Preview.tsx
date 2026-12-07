@@ -32,7 +32,7 @@ export const Preview = React.memo(function Preview({ pattern, pen }: { pattern: 
     // Edges already drawn, so shared edges don't become two Views.
     const drawn = new Set<string>();
 
-    // Rough on-screen equivalents; the pen type isn't simulated.
+    // Rough on-screen equivalents.
     const thickness = pen.penWidth / 200;
     const gray = pen.penColor.toString(16).padStart(2, '0');
     const color = `#${gray}${gray}${gray}`;

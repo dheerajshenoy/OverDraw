@@ -6,14 +6,7 @@ import { Choice } from './Choice';
 import { Preview } from './Preview';
 import { styles } from './styles';
 
-// Values are the ones sn-plugin-lib documents for Geometry.
-const PEN_TYPES = [
-    { label: 'Fineliner', value: 10 },
-    { label: 'Pressure', value: 1 },
-    { label: 'Marker', value: 11 },
-    { label: 'Calligraphy', value: 15 },
-];
-
+// Values are for sn-plugin-lib's Geometry.
 const PEN_WIDTHS = [
     { label: 'Thin', value: 200 },
     { label: 'Medium', value: 400 },
@@ -34,6 +27,7 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
     children: React.ReactNode;
 }) {
     // Kept apart from the pattern options: changing the pen keeps the same shapes.
+    // penType is required by the library but has no visible effect, so it stays fixed.
     const [pen, setPen] = useState<PenOptions>({ penType: 10, penWidth: 200, penColor: 0x00 });
     const [made, setMade] = useState<{ options: unknown; pattern: Pattern } | null>(null);
     const [message, setMessage] = useState('');
@@ -79,12 +73,6 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
 
             {children}
 
-            <Choice
-                title="Pen"
-                items={PEN_TYPES}
-                selected={pen.penType}
-                onSelect={penType => setPen({ ...pen, penType })}
-            />
             <Choice
                 title="Width"
                 items={PEN_WIDTHS}
