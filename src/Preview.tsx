@@ -1,9 +1,14 @@
 import React from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { Pattern, Point } from './pattern';
+import { Pattern, PenOptions, Point } from './pattern';
 
 // React Native has no line element, so draw a thin View and rotate it.
-function Line({ from, to }: { from: Point; to: Point }) {
+function Line({ from, to, thickness, color }: {
+    from: Point;
+    to: Point;
+    thickness: number;
+    color: string;
+}) {
     const length = Math.hypot(to.x - from.x, to.y - from.y);
     const angle = Math.atan2(to.y - from.y, to.x - from.x);
 
@@ -11,16 +16,23 @@ function Line({ from, to }: { from: Point; to: Point }) {
         <View
             style={[styles.line, {
                 width: length,
+                height: thickness,
+                backgroundColor: color,
                 // Rotation is around the centre, so position by the midpoint.
                 left: (from.x + to.x) / 2 - length / 2,
-                top: (from.y + to.y) / 2,
+                top: (from.y + to.y) / 2 - thickness / 2,
                 transform: [{ rotate: `${angle}rad` }],
             }]}
         />
     );
 }
 
-export function Preview({ pattern }: { pattern: Pattern }) {
+export function Preview({ pattern, pen }: { pattern: Pattern; pen: PenOptions }) {
+    // Rough on-screen equivalents; the pen type isn't simulated.
+    const thickness = pen.penWidth / 200;
+    const gray = pen.penColor.toString(16).padStart(2, '0');
+    const color = `#${gray}${gray}${gray}`;
+
     const screen = useWindowDimensions();
     // Fit within 80% of the screen's width and 45% of its height.
     const scale = Math.min(
@@ -36,6 +48,8 @@ export function Preview({ pattern }: { pattern: Pattern }) {
                     return (
                         <Line
                             key={`${t}-${i}`}
+                            thickness={thickness}
+                            color={color}
                             from={{ x: point.x * scale, y: point.y * scale }}
                             to={{ x: next.x * scale, y: next.y * scale }}
                         />
@@ -55,7 +69,5 @@ const styles = StyleSheet.create({
     },
     line: {
         position: 'absolute',
-        height: 1,
-        backgroundColor: '#000000',
     },
 });

@@ -5,6 +5,7 @@
 - Truchet tile patterns made of triangles and quarter arcs, filling the whole page
 - Card list for choosing a pattern
 - Options for shapes (triangles, arcs, mixed) and tile size
+- Pen options for type, width and colour; the preview shows width and colour
 - Preview before inserting; the note changes only on Apply
 - Tiles are inserted in one batch
 - Errors are shown on the plugin screen

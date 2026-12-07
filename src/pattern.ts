@@ -14,6 +14,8 @@ export type Pattern = { width: number; height: number; triangles: Point[][] };
 
 export type TruchetOptions = { shapes: 'triangles' | 'arcs' | 'mixed'; tileSize: number };
 
+export type PenOptions = { penType: number; penWidth: number; penColor: number };
+
 // A quarter disc: the centre corner, then points along a curve between its two neighbours.
 function quarterArc(centre: Point, a: Point, b: Point, segments = 8): Point[] {
     const points = [centre];
@@ -64,7 +66,7 @@ export async function generateTruchetTiles({ shapes, tileSize }: TruchetOptions)
     return { width, height, triangles };
 }
 
-export async function insertPattern({ triangles }: Pattern) {
+export async function insertPattern({ triangles }: Pattern, pen: PenOptions) {
     const { path, page } = await getCurrentPage();
     const elements: Element[] = [];
 
@@ -76,9 +78,7 @@ export async function insertPattern({ triangles }: Pattern) {
         element.pageNum = page;
         element.geometry = {
             type: 'GEO_polygon',
-            penColor: 0x00,
-            penType: 10, // fineliner
-            penWidth: 200,
+            ...pen,
             points: [...triangle, triangle[0]], // repeat the first point to close it
             showLassoAfterInsert: false,
             ellipseCenterPoint: null,
