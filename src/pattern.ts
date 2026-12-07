@@ -1,0 +1,95 @@
+import { Element, PluginCommAPI, PluginFileAPI, PluginNoteAPI } from 'sn-plugin-lib';
+import { ApiResponse, getCurrentPage } from './utils';
+
+function check<T>(label: string, response: unknown) {
+    const res = response as ApiResponse<T>;
+    if (!res?.success) {
+        throw new Error(`${label}: ${JSON.stringify(res)}`);
+    }
+    return res.result!;
+}
+
+export type Point = { x: number; y: number };
+export type Pattern = { width: number; height: number; triangles: Point[][] };
+
+// A quarter disc: the centre corner, then points along a curve between its two neighbours.
+function quarterArc(centre: Point, a: Point, b: Point, segments = 8): Point[] {
+    const points = [centre];
+    for (let i = 0; i <= segments; i++) {
+        const t = (i / segments) * (Math.PI / 2);
+        points.push({
+            x: Math.round(centre.x + (a.x - centre.x) * Math.cos(t) + (b.x - centre.x) * Math.sin(t)),
+            y: Math.round(centre.y + (a.y - centre.y) * Math.cos(t) + (b.y - centre.y) * Math.sin(t)),
+        });
+    }
+    return points;
+}
+
+// Only computes the shapes; nothing is written to the note.
+export async function generateTruchetTiles(): Promise<Pattern> {
+    const { width, height } = await getCurrentPage();
+
+    const tileSize = 200;
+    const cols = Math.max(1, Math.round(width / tileSize));
+    const rows = Math.max(1, Math.round(height / tileSize));
+
+    const triangles: Point[][] = [];
+
+    for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+            // Share the page evenly between tiles so no strip is left over.
+            const left = Math.round((col * (width - 1)) / cols);
+            const right = Math.round(((col + 1) * (width - 1)) / cols);
+            const top = Math.round((row * (height - 1)) / rows);
+            const bottom = Math.round(((row + 1) * (height - 1)) / rows);
+
+            const corners = [
+                { x: left, y: top },
+                { x: right, y: top },
+                { x: right, y: bottom },
+                { x: left, y: bottom },
+            ];
+
+            const k = Math.floor(Math.random() * 4); // which of the 4 rotations
+            if (Math.random() < 0.5) {
+                // Dropping one corner leaves a triangle.
+                triangles.push(corners.filter((_, i) => i !== k));
+            } else {
+                triangles.push(quarterArc(corners[k], corners[(k + 1) % 4], corners[(k + 3) % 4]));
+            }
+        }
+    }
+
+    return { width, height, triangles };
+}
+
+export async function insertPattern({ triangles }: Pattern) {
+    const { path, page } = await getCurrentPage();
+    const elements: Element[] = [];
+
+    for (const triangle of triangles) {
+        const element = check<Element>(
+            'createElement',
+            await PluginCommAPI.createElement(Element.TYPE_GEO),
+        );
+        element.pageNum = page;
+        element.geometry = {
+            type: 'GEO_polygon',
+            penColor: 0x00,
+            penType: 10, // fineliner
+            penWidth: 200,
+            points: [...triangle, triangle[0]], // repeat the first point to close it
+            showLassoAfterInsert: false,
+            ellipseCenterPoint: null,
+            ellipseMajorAxisRadius: 0,
+            ellipseMinorAxisRadius: 0,
+            ellipseAngle: 0,
+        };
+        elements.push(element);
+    }
+
+    // Save first so reloading doesn't drop unsaved handwriting.
+    check('saveCurrentNote', await PluginNoteAPI.saveCurrentNote());
+    check('insertElements', await PluginFileAPI.insertElements(path, page, elements));
+    check('reloadFile', await PluginCommAPI.reloadFile());
+}

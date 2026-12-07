@@ -1,0 +1,16 @@
+{
+    "name": "Overdraw",
+    "desc": "Plugin for generating random patterns for drawing over",
+    "iconPath": "",
+    "versionName": "0.0.1",
+    "versionCode": "1",
+    "pluginID": "w04uxdkgf8b9pakl",
+    "pluginKey": "Overdraw",
+    "jsMainPath": "index",
+    "author": "dheerajshenoy",
+    "uses-permissions": [
+        "plugin.permission.INTERNET",
+        "plugin.permission.FILE:READ",
+        "plugin.permission.FILE:WRITE"
+    ]
+}
