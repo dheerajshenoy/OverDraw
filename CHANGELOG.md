@@ -18,6 +18,7 @@
 - Pen, margin and layer options are grouped in a collapsible Settings section
 - Buttons turn gray while pressed
 - Plugin icon, and the side button is labelled Overdraw
+- OverDraw header at the top of the plugin screen
 - Preview before inserting, with a checkbox to turn it off; the note changes only on Apply
 - Shapes are inserted in one batch
 - Faster preview and element creation, and element memory is freed after inserting

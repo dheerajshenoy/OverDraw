@@ -31,6 +31,7 @@ function App(): React.JSX.Element {
     return (
         <View style={styles.container}>
             <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
+            <Text style={styles.header}>OverDraw</Text>
             <Pressable style={withFeedback(styles.closeButton)} onPress={() => PluginManager.closePluginView()}>
                 <Text style={styles.closeText}>✕</Text>
             </Pressable>
@@ -54,8 +55,16 @@ function App(): React.JSX.Element {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        paddingTop: 90, // leaves room for the close button
+        paddingTop: 90, // leaves room for the header
         backgroundColor: '#ffffff',
+    },
+    header: {
+        position: 'absolute',
+        top: 24,
+        left: 32,
+        fontSize: 32,
+        fontWeight: '700',
+        color: '#000000',
     },
     closeButton: {
         position: 'absolute',
