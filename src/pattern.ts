@@ -2,6 +2,7 @@ import { Element, PluginCommAPI, PluginFileAPI, PluginNoteAPI } from 'sn-plugin-
 import { ApiResponse, getCurrentPage } from './utils';
 import { hexCells, voronoiCells } from './voronoi';
 import { mazeWalls } from './maze';
+import { simplify } from './simplify';
 import type { Point, Shape } from './shapes';
 
 function check<T>(label: string, response: unknown) {
@@ -37,9 +38,12 @@ function quarterArc(centre: Point, a: Point, b: Point, segments = 8): Point[] {
 async function build(margin: number, make: (width: number, height: number) => Shape[]): Promise<Pattern> {
     const { width, height } = await getCurrentPage();
     const move = (p: Point) => ({ x: p.x + margin, y: p.y + margin });
-    const shapes = make(width - 2 * margin, height - 2 * margin).map(shape =>
-        Array.isArray(shape) ? shape.map(move) : { ...shape, centre: move(shape.centre) },
-    );
+    const start = Date.now();
+    const shapes = make(width - 2 * margin, height - 2 * margin)
+        // Fewer points means a faster preview and insert. 1 page pixel is not visible.
+        .map(shape => simplify(shape, 1))
+        .map(shape => (Array.isArray(shape) ? shape.map(move) : { ...shape, centre: move(shape.centre) }));
+    console.log(`generate: ${Date.now() - start} ms, ${shapes.length} shapes`);
     return { width, height, shapes };
 }
 
@@ -153,6 +157,12 @@ export async function insertPattern({ shapes }: Pattern, pen: PenOptions, layer:
         return element;
     };
 
+    let start = Date.now();
+    const log = (step: string) => {
+        console.log(`${step}: ${Date.now() - start} ms`);
+        start = Date.now();
+    };
+
     try {
         // Create a batch at once instead of waiting for each one in turn.
         const BATCH = 20;
@@ -160,10 +170,14 @@ export async function insertPattern({ shapes }: Pattern, pen: PenOptions, layer:
             elements.push(...(await Promise.all(shapes.slice(i, i + BATCH).map(createOne))));
         }
 
+        log('createElement');
+
         // Save first so reloading doesn't drop unsaved handwriting.
         check('saveCurrentNote', await PluginNoteAPI.saveCurrentNote());
         check('insertElements', await PluginFileAPI.insertElements(path, page, elements));
+        log('insertElements');
         check('reloadFile', await PluginCommAPI.reloadFile());
+        log('reloadFile');
     } finally {
         // Free the native memory held by each element.
         elements.forEach(element => PluginCommAPI.recycleElement(element.uuid));

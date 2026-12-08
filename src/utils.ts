@@ -15,9 +15,15 @@ async function ensurePermission(permission: string, reason: string) {
     }
 }
 
+// Permissions only need checking once each time the plugin runs.
+let permitted = false;
+
 export async function getCurrentPage() {
-    await ensurePermission('plugin.permission.FILE:READ', 'Read access is required to get the current page size.');
-    await ensurePermission('plugin.permission.FILE:WRITE', 'Write access is required to insert the pattern.');
+    if (!permitted) {
+        await ensurePermission('plugin.permission.FILE:READ', 'Read access is required to get the current page size.');
+        await ensurePermission('plugin.permission.FILE:WRITE', 'Write access is required to insert the pattern.');
+        permitted = true;
+    }
 
     const path = (await PluginCommAPI.getCurrentFilePath()) as ApiResponse<string>;
     if (!path?.success) {

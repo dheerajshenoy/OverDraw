@@ -29,6 +29,7 @@
 - Only file read and write permissions are requested
 - Preview before inserting, with a checkbox to turn it off; the note changes only on Apply
 - Shapes are inserted in one batch
+- Curves use fewer points, for faster previews and inserting
 - Faster preview and element creation, and element memory is freed after inserting
 - Errors are shown on the plugin screen
 - `dev.sh` script for building, installing, hot reloading and reading logs

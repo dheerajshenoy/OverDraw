@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Pattern, PenOptions, Point } from './pattern';
+import { simplify } from './simplify';
 
 // React Native has no line element, so draw a thin View and rotate it.
 function Line({ from, to, thickness, color }: {
@@ -46,7 +47,9 @@ export const Preview = React.memo(function Preview({ pattern, pen }: { pattern: 
 
     return (
         <View style={[styles.page, { width: pattern.width * scale, height: pattern.height * scale }]}>
-            {pattern.shapes.map((shape, s) => {
+            {pattern.shapes.map((full, s) => {
+                // The preview is small, so it needs even fewer points: within 1 screen unit.
+                const shape = simplify(full, 1 / scale);
                 if (!Array.isArray(shape)) {
                     // A square with fully rounded corners is a circle.
                     const radius = shape.radius * scale;
