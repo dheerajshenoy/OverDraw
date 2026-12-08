@@ -70,3 +70,9 @@ With the device connected over `adb`:
 
 A shape is a circle (`{ centre, radius }`) or a list of points: two points make a
 line, and three or more make a closed polygon.
+
+## License
+
+Copyright (C) 2026 Dheeraj Vittal Shenoy
+
+[GPL-3.0](LICENSE)

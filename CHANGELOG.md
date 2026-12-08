@@ -20,6 +20,7 @@
 - Plugin icon, and the side button is labelled Overdraw
 - OverDraw header at the top of the plugin screen
 - Width, colour, margin and preview settings are remembered between patterns
+- Licensed under GPL-3.0
 - Preview before inserting, with a checkbox to turn it off; the note changes only on Apply
 - Shapes are inserted in one batch
 - Faster preview and element creation, and element memory is freed after inserting
