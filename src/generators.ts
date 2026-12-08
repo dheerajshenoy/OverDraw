@@ -1,5 +1,4 @@
 import { steps } from './curves';
-import { simplify } from './simplify';
 import type { Circle, Point, Shape } from './shapes';
 
 export const random = (min: number, max: number) => min + Math.random() * (max - min);
@@ -401,21 +400,25 @@ export function flowField(width: number, height: number, count: number): Shape[]
         (Math.sin(x / 300 + phase) + Math.cos(y / 300 + phase)) * 1.5;
     const curves: Shape[] = [];
 
+    // Each curve is 600 pixels long; smoother curves take shorter steps.
+    const pieces = steps(20);
+    const length = 600 / pieces;
+
     for (let i = 0; i < count; i++) {
         let x = random(0, width - 1);
         let y = random(0, height - 1);
         const path = [point(x, y)];
-        for (let step = 0; step < 20; step++) {
+        for (let step = 0; step < pieces; step++) {
             const angle = angleAt(x, y);
-            x += Math.cos(angle) * 30;
-            y += Math.sin(angle) * 30;
+            x += Math.cos(angle) * length;
+            y += Math.sin(angle) * length;
             if (x < 0 || y < 0 || x > width - 1 || y > height - 1) {
                 break;
             }
             path.push(point(x, y));
         }
         if (path.length > 1) {
-            curves.push(simplify(open(path), 1));
+            curves.push(open(path));
         }
     }
     return curves;

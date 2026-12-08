@@ -1,6 +1,5 @@
 // Decorative patterns to ink, fill or colour.
 import { steps } from './curves';
-import { simplify } from './simplify';
 import { circle, clipLine, keep, open, point, random } from './generators';
 import type { Point, Shape } from './shapes';
 
@@ -242,8 +241,10 @@ export function contours(width: number, height: number, levels: number): Shape[]
         spread: random(0.12, 0.3) * width,
         tall: random(-0.6, 1),
     }));
-    const cols = Math.ceil(width / 30);
-    const rows = Math.ceil(height / 30);
+    // Smoother lines need a finer grid: 30 pixels normally, down to 7.5.
+    const cell = 120 / steps(4);
+    const cols = Math.ceil(width / cell);
+    const rows = Math.ceil(height / cell);
     const at = (i: number, j: number) => ({ x: (i * (width - 1)) / cols, y: (j * (height - 1)) / rows });
     const values = Array.from({ length: cols + 1 }, (_, i) =>
         Array.from({ length: rows + 1 }, (__, j) => {
@@ -279,7 +280,7 @@ export function contours(width: number, height: number, levels: number): Shape[]
                 }
             }
         }
-        shapes.push(...join(segments).map(path => simplify(open(path), 1)));
+        shapes.push(...join(segments).map(open));
     }
     return shapes;
 }

@@ -48,8 +48,8 @@ export const Preview = React.memo(function Preview({ pattern, pen }: { pattern: 
     return (
         <View style={[styles.page, { width: pattern.width * scale, height: pattern.height * scale }]}>
             {pattern.shapes.map((full, s) => {
-                // The preview is small, so it needs even fewer points: within 1 screen unit.
-                const shape = simplify(full, 1 / scale);
+                // The preview is small, so drop points that move a line less than 0.3 screen units.
+                const shape = simplify(full, 0.3 / scale);
                 if (!Array.isArray(shape)) {
                     // A square with fully rounded corners is a circle.
                     const radius = shape.radius * scale;
