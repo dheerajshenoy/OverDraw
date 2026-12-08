@@ -5,6 +5,7 @@ import { getPageLayers, insertPattern, Pattern, PenOptions } from './pattern';
 import { Choice } from './Choice';
 import { Preview } from './Preview';
 import { styles, withFeedback } from './styles';
+import { useRemembered } from './useRemembered';
 
 // Values are for sn-plugin-lib's Geometry.
 const PEN_WIDTHS = [
@@ -36,12 +37,12 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
 }) {
     // Kept apart from the pattern options: changing the pen keeps the same shapes.
     // penType is required by the library but has no visible effect, so it stays fixed.
-    const [pen, setPen] = useState<PenOptions>({ penType: 10, penWidth: 200, penColor: 0x00 });
+    const [pen, setPen] = useRemembered<PenOptions>('pen', { penType: 10, penWidth: 200, penColor: 0x00 });
     const [made, setMade] = useState<{ options: unknown; margin: number; pattern: Pattern } | null>(null);
     const [message, setMessage] = useState('');
     const [busy, setBusy] = useState(false);
-    const [showPreview, setShowPreview] = useState(true);
-    const [showSettings, setShowSettings] = useState(false);
+    const [showPreview, setShowPreview] = useRemembered('showPreview', true);
+    const [showSettings, setShowSettings] = useRemembered('showSettings', false);
 
     const [layers, setLayers] = useState<{ label: string; value: number }[]>([]);
     const [layer, setLayer] = useState<number | null>(null);
@@ -56,7 +57,7 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
             .catch(error => setMessage(String(error)));
     }, []);
 
-    const [margin, setMargin] = useState(0);
+    const [margin, setMargin] = useRemembered('margin', 0);
 
     // A preview made with different options is outdated, so hide it.
     const pattern = made && made.options === options && made.margin === margin ? made.pattern : null;
