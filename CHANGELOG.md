@@ -30,6 +30,7 @@
 - Buttons turn gray while pressed
 - Plugin icon, and the side button is labelled Overdraw
 - OverDraw header at the top of the plugin screen
+- Each pattern screen shows the name of the pattern
 - Width, colour, margin and preview settings are remembered between patterns
 - Licensed under GPL-3.0
 - Only file read and write permissions are requested

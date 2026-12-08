@@ -64,6 +64,7 @@ function App(): React.JSX.Element {
 
             {open ? (
                 <PatternId.Provider value={open.id}>
+                    <Text style={styles.title}>{open.title}</Text>
                     <open.Screen onBack={() => setOpenId(null)} />
                 </PatternId.Provider>
             ) : (
@@ -128,6 +129,7 @@ const styles = StyleSheet.create({
         fontWeight: '700',
         color: '#000000',
     },
+    title: { textAlign: 'center', marginBottom: 16, fontSize: 32, fontWeight: '600', color: '#000000' },
     closeButton: {
         position: 'absolute',
         top: 12,
