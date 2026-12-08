@@ -9,6 +9,7 @@
 - Dot grid, isometric grid and perspective grid guides
 - Concentric circle and circle packing patterns
 - Mandala pattern with random layers of petals, points, diamonds, scallops and beads
+- Lace and lotus mandala variants with finer detail
 - Random chord, subdivision and flow field patterns
 - Scrollable card list for choosing a pattern
 - Options for shapes (triangles, arcs, mixed) and tile size

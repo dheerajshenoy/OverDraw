@@ -17,6 +17,8 @@ A Supernote plugin that generates patterns on a note page for you to draw over.
 | Random Chords | Straight lines across the page | Line count |
 | Circle Packing | Circles that do not overlap | Circle count |
 | Mandala Guide | Layers of petals, points, diamonds, scallops and beads | Symmetry |
+| Lace Mandala | Fine rings of arches, fans, veined petals and lattices | Symmetry |
+| Lotus Mandala | Overlapping layers of decorated petals | Symmetry |
 | Subdivision | Page split into random rectangles | Splits |
 | Flow Field | Swirling curves | Curve count |
 

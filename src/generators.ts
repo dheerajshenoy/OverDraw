@@ -121,17 +121,33 @@ export function circlePacking(width: number, height: number, count: number): Sha
     return circles;
 }
 
-// Builds rings outwards from the centre, each repeating one motif `symmetry` times.
-export function mandala(width: number, height: number, symmetry: number): Shape[] {
+// Draws one copy of a motif between two radii. `step` is the angle it may fill.
+type Motif = (inner: number, outer: number, angle: number, step: number) => Shape[];
+
+// Goes there and back, so one closed polygon looks like one open curve.
+const open = (path: Point[]) => [...path, ...path.slice(1, -1).reverse()];
+
+// A random item, but never the same one as last time.
+function picker<T>(items: T[]) {
+    let previous: T | undefined;
+    return () => {
+        const others = items.filter(item => item !== previous);
+        previous = others[Math.floor(random(0, others.length))];
+        return previous;
+    };
+}
+
+// The drawing tools and motifs shared by the mandala variants.
+function mandalaKit(width: number, height: number) {
     const cx = width / 2;
     const cy = height / 2;
     const max = Math.min(width, height) / 2 - 10;
-    const step = (2 * Math.PI) / symmetry;
     const polar = (r: number, angle: number) =>
         point(cx + r * Math.cos(angle), cy + r * Math.sin(angle));
+    const ring = (r: number) => circle(cx, cy, r);
 
     // A pointed leaf from radius `inner` to `outer`, widest in the middle.
-    const petal = (inner: number, outer: number, angle: number, spread: number): Point[] => {
+    const leaf = (inner: number, outer: number, angle: number, spread: number): Point[] => {
         const side = (sign: number) =>
             Array.from({ length: 9 }, (_, i) => {
                 const t = i / 8;
@@ -140,62 +156,218 @@ export function mandala(width: number, height: number, symmetry: number): Shape[
         return [...side(1), ...side(-1).slice(1, -1).reverse()];
     };
 
-    // Each motif fills the band between two radii at one angle.
-    const motifs: ((inner: number, outer: number, angle: number) => Shape[])[] = [
-        // Petal with a smaller petal inside.
-        (inner, outer, angle) => [
-            petal(inner, outer, angle, step / 2),
-            petal(inner + (outer - inner) * 0.2, outer - (outer - inner) * 0.2, angle, step / 4),
-        ],
-        // Pointed tooth.
-        (inner, outer, angle) => [
-            [polar(inner, angle - step / 2), polar(outer, angle), polar(inner, angle + step / 2)],
-        ],
-        // Diamond.
-        (inner, outer, angle) => {
-            const middle = (inner + outer) / 2;
-            return [[
-                polar(inner, angle), polar(middle, angle + step / 3),
-                polar(outer, angle), polar(middle, angle - step / 3),
-            ]];
-        },
-        // Scallop: a rounded arch, traced there and back so it stays open.
-        (inner, outer, angle) => {
-            const arch = Array.from({ length: 13 }, (_, i) => {
-                const t = i / 12;
-                return polar(inner + (outer - inner) * Math.sin(Math.PI * t), angle + (t - 0.5) * step);
-            });
-            return [[...arch, ...arch.slice(1, -1).reverse()]];
-        },
-        // Bead, small enough not to touch its neighbours.
-        (inner, outer, angle) => {
-            const middle = (inner + outer) / 2;
-            const centre = polar(middle, angle);
-            const radius = Math.min((outer - inner) / 2, middle * Math.sin(step / 2)) * 0.9;
-            return [circle(centre.x, centre.y, radius), circle(centre.x, centre.y, radius / 2)];
-        },
+    // A rounded arch standing on the `inner` radius.
+    const arch = (inner: number, outer: number, angle: number, span: number): Point[] =>
+        open(Array.from({ length: 13 }, (_, i) => {
+            const t = i / 12;
+            return polar(inner + (outer - inner) * Math.sin(Math.PI * t), angle + (t - 0.5) * span);
+        }));
+
+    // A circle in the middle of the band, small enough not to touch its neighbours.
+    const bead = (inner: number, outer: number, angle: number, step: number): Circle => {
+        const middle = (inner + outer) / 2;
+        const centre = polar(middle, angle);
+        const radius = Math.min((outer - inner) / 2, middle * Math.sin(step / 2)) * 0.9;
+        return circle(centre.x, centre.y, radius);
+    };
+
+    // Petal with a smaller petal inside.
+    const petal: Motif = (inner, outer, angle, step) => [
+        leaf(inner, outer, angle, step / 2),
+        leaf(inner + (outer - inner) * 0.2, outer - (outer - inner) * 0.2, angle, step / 4),
+    ];
+    // Pointed tooth.
+    const tooth: Motif = (inner, outer, angle, step) => [
+        [polar(inner, angle - step / 2), polar(outer, angle), polar(inner, angle + step / 2)],
+    ];
+    const diamond: Motif = (inner, outer, angle, step) => {
+        const middle = (inner + outer) / 2;
+        return [[
+            polar(inner, angle), polar(middle, angle + step / 3),
+            polar(outer, angle), polar(middle, angle - step / 3),
+        ]];
+    };
+    const scallop: Motif = (inner, outer, angle, step) => [arch(inner, outer, angle, step)];
+    // Two circles, one inside the other.
+    const doubleBead: Motif = (inner, outer, angle, step) => {
+        const big = bead(inner, outer, angle, step);
+        return [big, { ...big, radius: Math.round(big.radius / 2) }];
+    };
+    // Arches nested inside each other.
+    const rainbow: Motif = (inner, outer, angle, step) => [1, 0.65, 0.3].map(size =>
+        arch(inner, inner + (outer - inner) * size, angle, step * size),
+    );
+    // Arches twice as wide as their slot, so neighbours cross each other.
+    const weave: Motif = (inner, outer, angle, step) => [arch(inner, outer, angle, step * 2)];
+    // An arch filled with spokes.
+    const fan: Motif = (inner, outer, angle, step) => [
+        arch(inner, outer, angle, step),
+        ...[-0.25, 0, 0.25].map(offset => [
+            polar(inner, angle),
+            // The arch's height at this angle, so the spoke ends on it.
+            polar(inner + (outer - inner) * Math.sin(Math.PI * (offset + 0.5)), angle + offset * step),
+        ]),
+    ];
+    // A petal with a centre vein and a dot beside its tip.
+    const veined: Motif = (inner, outer, angle, step) => {
+        const dot = polar(inner + (outer - inner) * 0.8, angle + step / 2);
+        return [
+            ...petal(inner, outer, angle, step),
+            [polar(inner, angle), polar(outer, angle)],
+            circle(dot.x, dot.y, (outer - inner) * 0.06),
+        ];
+    };
+    // Crossing lines.
+    const lattice: Motif = (inner, outer, angle, step) => [
+        [polar(inner, angle - step / 2), polar(outer, angle + step / 2)],
+        [polar(outer, angle - step / 2), polar(inner, angle + step / 2)],
+        ...diamond(inner, outer, angle, step),
     ];
 
-    const shapes: Shape[] = [circle(cx, cy, max * 0.05), circle(cx, cy, max * 0.12)];
+    return {
+        max, polar, ring, leaf, bead,
+        basic: [petal, tooth, diamond, scallop, doubleBead],
+        fine: [petal, rainbow, weave, fan, veined, lattice, doubleBead],
+    };
+}
+
+// Repeats a motif all the way round.
+const around = (count: number, offset: number, draw: (angle: number, step: number) => Shape[]) => {
+    const step = (2 * Math.PI) / count;
+    return Array.from({ length: count }, (_, i) => draw(i * step + offset, step)).flat();
+};
+
+// Builds rings outwards from the centre, each repeating one motif `symmetry` times.
+export function mandala(width: number, height: number, symmetry: number): Shape[] {
+    const { max, ring, basic } = mandalaKit(width, height);
+    const next = picker(basic);
+    const shapes: Shape[] = [ring(max * 0.05), ring(max * 0.12)];
     const bands = [0.12, 0.34, 0.52, 0.68, 0.84, 1];
-    let previous = -1;
 
     for (let band = 0; band < bands.length - 1; band++) {
         const inner = max * bands[band];
         const outer = max * bands[band + 1];
-        // Never use the same motif twice in a row.
-        let choice = Math.floor(random(0, previous < 0 ? motifs.length : motifs.length - 1));
-        if (previous >= 0 && choice >= previous) {
-            choice++;
-        }
-        previous = choice;
+        const motif = next();
         // Offset every other ring so motifs sit between the ones below.
-        const offset = band % 2 ? step / 2 : 0;
-        for (let i = 0; i < symmetry; i++) {
-            shapes.push(...motifs[choice](inner, outer, i * step + offset));
-        }
-        shapes.push(circle(cx, cy, outer));
+        const offset = band % 2 ? Math.PI / symmetry : 0;
+        shapes.push(...around(symmetry, offset, (angle, step) => motif(inner, outer, angle, step)));
+        shapes.push(ring(outer));
     }
+    return shapes;
+}
+
+// More, finer rings, separated by narrow borders of beads or teeth.
+export function laceMandala(width: number, height: number, symmetry: number): Shape[] {
+    const { max, ring, fine, basic } = mandalaKit(width, height);
+    const [, tooth, diamond, scallop, doubleBead] = basic;
+    const nextMain = picker(fine);
+    const nextBorder = picker([tooth, diamond, scallop, doubleBead]);
+    const shapes: Shape[] = [ring(max * 0.04), ring(max * 0.08)];
+    shapes.push(...around(symmetry, 0, (angle, step) => fine[0](max * 0.08, max * 0.22, angle, step)));
+    shapes.push(ring(max * 0.22));
+
+    // Each pair is a wide ring of detail followed by a narrow border.
+    const radii = [0.22, 0.4, 0.46, 0.64, 0.71, 0.9, 1];
+    for (let band = 0; band < radii.length - 1; band++) {
+        const inner = max * radii[band];
+        const outer = max * radii[band + 1];
+        const border = band % 2 === 1;
+        const motif = border ? nextBorder() : nextMain();
+        // Outer rings are longer, so they fit more repeats. Borders get twice as many.
+        const count = symmetry * (radii[band] >= 0.6 ? 2 : 1) * (border ? 2 : 1);
+        shapes.push(...around(count, 0, (angle, step) => motif(inner, outer, angle, step)));
+        shapes.push(ring(outer));
+    }
+    return shapes;
+}
+
+// Is the point inside the polygon? Counts the edges crossed going rightwards.
+function inside(p: Point, polygon: Point[]) {
+    let result = false;
+    polygon.forEach((a, i) => {
+        const b = polygon[(i + 1) % polygon.length];
+        if ((a.y > p.y) !== (b.y > p.y) && p.x < a.x + ((p.y - a.y) / (b.y - a.y)) * (b.x - a.x)) {
+            result = !result;
+        }
+    });
+    return result;
+}
+
+// The parts of a path that are not hidden, as open curves.
+function visible(path: Point[], hidden: (p: Point) => boolean): Shape[] {
+    const runs: Point[][] = [];
+    let run: Point[] | null = null;
+    for (let i = 1; i < path.length; i++) {
+        const [a, b] = [path[i - 1], path[i]];
+        if (hidden({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })) {
+            run = null;
+        } else if (run) {
+            run.push(b);
+        } else {
+            run = [a, b];
+            runs.push(run);
+        }
+    }
+    return runs.map(open);
+}
+
+// A flower: layers of petals, each peeking out from behind the one before.
+export function lotusMandala(width: number, height: number, symmetry: number): Shape[] {
+    const { max, polar, ring, leaf, bead } = mandalaKit(width, height);
+    const base = max * 0.16;
+    const shapes: Shape[] = [ring(max * 0.05), ring(max * 0.1), ring(base)];
+    shapes.push(...around(symmetry * 2, 0, (angle, step) => [bead(max * 0.1, base, angle, step)]));
+
+    // The outline of a petal: wide at the base, pointed at the tip.
+    const outline = (tip: number, angle: number, spread: number): Point[] => {
+        const side = (sign: number) =>
+            Array.from({ length: 25 }, (_, i) => {
+                const t = i / 24;
+                return polar(base + (tip - base) * t, angle + sign * spread * (1 - t ** 3));
+            });
+        return [...side(1), ...side(-1).reverse().slice(1)];
+    };
+
+    // Petals already drawn, which cover anything drawn after them.
+    const front: Point[][] = [];
+    const centre = polar(0, 0);
+    const covered = (p: Point) =>
+        Math.hypot(p.x - centre.x, p.y - centre.y) < base + 2 || front.some(petal => inside(p, petal));
+
+    const tips = [0.4, 0.58, 0.78, 1];
+    tips.forEach((tip, layer) => {
+        const outer = max * tip;
+        const offset = (layer % 2) * (Math.PI / symmetry);
+        const step = (2 * Math.PI) / symmetry;
+        shapes.push(...around(symmetry, offset, angle => [
+            ...visible(outline(outer, angle, step / 2), covered),
+            // A second line just inside the edge.
+            ...visible(outline(outer * 0.94, angle, step * 0.38), covered),
+        ]));
+        front.push(...Array.from({ length: symmetry }, (_, i) => outline(outer, i * step + offset, step / 2)));
+
+        // Decorate the part that shows beyond the previous layer.
+        const from = layer === 0 ? base * 1.3 : max * tips[layer - 1];
+        const to = outer * 0.88;
+        const length = to - from;
+        const fill = Math.floor(random(0, 3));
+        shapes.push(...around(symmetry, offset, angle => {
+            if (fill === 0) {
+                // Veins fanning out from one point.
+                return [-0.12, 0, 0.12].map(side =>
+                    [polar(from, angle), polar(to - Math.abs(side) * length, angle + side * step)],
+                );
+            }
+            if (fill === 1) {
+                // A small petal inside another.
+                return [leaf(from, to, angle, step * 0.18), leaf(from, to, angle, step * 0.07)];
+            }
+            // A column of dots, shrinking towards the tip.
+            return [0, 1, 2].map(i =>
+                bead(from + (length * i) / 3, from + length * ((i + 1) / 3 - i * 0.07), angle, step),
+            );
+        }));
+    });
     return shapes;
 }
 
@@ -237,8 +409,7 @@ export function flowField(width: number, height: number, count: number): Shape[]
             path.push(point(x, y));
         }
         if (path.length > 1) {
-            // Go there and back, so one closed polygon looks like one open curve.
-            curves.push([...path, ...path.slice(1, -1).reverse()]);
+            curves.push(open(path));
         }
     }
     return curves;
