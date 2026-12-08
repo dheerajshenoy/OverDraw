@@ -190,7 +190,9 @@ export async function insertPattern(
         onProgress({ done: 0.7, label: 'Saving the note' });
         // Save first so reloading doesn't drop unsaved handwriting.
         check('saveCurrentNote', await PluginNoteAPI.saveCurrentNote());
-        onProgress({ done: 0.8, label: 'Adding to the page' });
+        // One call, so that a single undo removes the whole pattern. It reports no
+        // progress, so say that it can take a while.
+        onProgress({ done: 0.8, label: `Adding ${elements.length} shapes to the page. This may take a while.` });
         check('insertElements', await PluginFileAPI.insertElements(path, page, elements));
         log('insertElements');
         onProgress({ done: 0.95, label: 'Reloading the page' });
