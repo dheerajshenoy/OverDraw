@@ -10,6 +10,10 @@
 - Concentric circle and circle packing patterns
 - Mandala pattern with random layers of petals, points, diamonds, scallops and beads
 - Lace and lotus mandala variants with finer detail
+- Polar grid, golden spiral, composition grid, lettering, music stave and comic panel guides
+- Star tiling, Celtic knot, scales and Penrose patterns
+- Zentangle, squiggle, connect-the-dots, sunflower, contour, spirograph and string art patterns
+- Patterns are grouped into Guides, Tilings, Mandalas and Freeform
 - Random chord, subdivision and flow field patterns
 - Scrollable card list for choosing a pattern
 - Options for shapes (triangles, arcs, mixed) and tile size

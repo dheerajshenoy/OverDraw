@@ -1,14 +1,14 @@
 import type { Circle, Point, Shape } from './shapes';
 
-const random = (min: number, max: number) => min + Math.random() * (max - min);
-const point = (x: number, y: number): Point => ({ x: Math.round(x), y: Math.round(y) });
-const circle = (x: number, y: number, radius: number): Circle => ({
+export const random = (min: number, max: number) => min + Math.random() * (max - min);
+export const point = (x: number, y: number): Point => ({ x: Math.round(x), y: Math.round(y) });
+export const circle = (x: number, y: number, radius: number): Circle => ({
     centre: point(x, y),
     radius: Math.round(radius),
 });
 
 // Trims a line to the page (Liang-Barsky). Returns null if it misses the page.
-function clipLine(a: Point, b: Point, width: number, height: number): Point[] | null {
+export function clipLine(a: Point, b: Point, width: number, height: number): Point[] | null {
     const dx = b.x - a.x;
     const dy = b.y - a.y;
     let start = 0;
@@ -36,14 +36,14 @@ function clipLine(a: Point, b: Point, width: number, height: number): Point[] | 
 }
 
 // A long line through (x, y) at `angle`, trimmed to the page.
-function lineThrough(x: number, y: number, angle: number, width: number, height: number) {
+export function lineThrough(x: number, y: number, angle: number, width: number, height: number) {
     const far = width + height;
     const dx = Math.cos(angle) * far;
     const dy = Math.sin(angle) * far;
     return clipLine({ x: x - dx, y: y - dy }, { x: x + dx, y: y + dy }, width, height);
 }
 
-const keep = (lines: (Point[] | null)[]) => lines.filter((l): l is Point[] => l !== null);
+export const keep = (lines: (Point[] | null)[]) => lines.filter((l): l is Point[] => l !== null);
 
 export function dotGrid(width: number, height: number, spacing: number): Shape[] {
     const dots: Shape[] = [];
@@ -125,7 +125,7 @@ export function circlePacking(width: number, height: number, count: number): Sha
 type Motif = (inner: number, outer: number, angle: number, step: number) => Shape[];
 
 // Goes there and back, so one closed polygon looks like one open curve.
-const open = (path: Point[]) => [...path, ...path.slice(1, -1).reverse()];
+export const open = (path: Point[]) => [...path, ...path.slice(1, -1).reverse()];
 
 // A random item, but never the same one as last time.
 function picker<T>(items: T[]) {
