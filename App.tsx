@@ -57,14 +57,18 @@ function App(): React.JSX.Element {
     return (
         <View style={styles.container}>
             <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
-            <Text style={styles.header}>OverDraw</Text>
+            {/* The top row. A pattern screen adds its Back button on the left. */}
+            {open ? (
+                <Text style={styles.title}>{open.title}</Text>
+            ) : (
+                <Text style={styles.header}>OverDraw</Text>
+            )}
             <Pressable style={withFeedback(styles.closeButton)} onPress={() => PluginManager.closePluginView()}>
                 <Text style={styles.closeText}>✕</Text>
             </Pressable>
 
             {open ? (
                 <PatternId.Provider value={open.id}>
-                    <Text style={styles.title}>{open.title}</Text>
                     <open.Screen onBack={() => setOpenId(null)} />
                 </PatternId.Provider>
             ) : (
@@ -129,7 +133,7 @@ const styles = StyleSheet.create({
         fontWeight: '700',
         color: '#000000',
     },
-    title: { textAlign: 'center', marginBottom: 16, fontSize: 32, fontWeight: '600', color: '#000000' },
+    title: { position: 'absolute', top: 32, left: 0, right: 0, textAlign: 'center', fontSize: 32, fontWeight: '600', color: '#000000' },
     closeButton: {
         position: 'absolute',
         top: 12,

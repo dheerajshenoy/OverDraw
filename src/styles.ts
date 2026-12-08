@@ -6,7 +6,7 @@ export const withFeedback = (...base: StyleProp<ViewStyle>[]) =>
 
 export const styles = StyleSheet.create({
     screen: { alignItems: 'center', gap: 24, paddingHorizontal: 32, paddingBottom: 32 },
-    back: { alignSelf: 'flex-start' },
+    back: { position: 'absolute', top: 16, left: 32 },
     row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 24 },
     button: { paddingHorizontal: 32, paddingVertical: 20, borderRadius: 12, borderWidth: 2 },
     active: { backgroundColor: '#000000' },

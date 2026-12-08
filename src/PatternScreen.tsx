@@ -114,74 +114,76 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
     });
 
     return (
-        <ScrollView contentContainerStyle={styles.screen}>
+        <>
+            {/* Outside the ScrollView, so it stays in the top row beside ✕. */}
             <Pressable style={withFeedback(styles.button, styles.back)} onPress={onBack} disabled={busy}>
                 <Text style={styles.text}>← Back</Text>
             </Pressable>
+            <ScrollView contentContainerStyle={styles.screen}>
+                {children}
 
-            {children}
-
-            <Pressable
-                style={withFeedback(styles.button)}
-                onPress={() => setShowSettings(!showSettings)}
-                accessibilityState={{ expanded: showSettings }}>
-                <Text style={styles.text}>Settings {showSettings ? '▲' : '▼'}</Text>
-            </Pressable>
-            {showSettings && (
-                <View style={styles.section}>
-                    <Choice
-                        title="Width"
-                        items={PEN_WIDTHS}
-                        selected={pen.penWidth}
-                        onSelect={penWidth => setPen({ ...pen, penWidth })}
-                    />
-                    <Choice
-                        title="Colour"
-                        items={PEN_COLORS}
-                        selected={pen.penColor}
-                        onSelect={penColor => setPen({ ...pen, penColor })}
-                    />
-                    <Choice title="Curve smoothness" items={SMOOTHNESS} selected={smooth} onSelect={setSmooth} />
-                    <Choice title="Margin" items={MARGINS} selected={margin} onSelect={setMargin} />
-                    {layers.length > 0 && (
-                        <Choice title="Layer" items={layers} selected={layer} onSelect={setLayer} />
-                    )}
-                </View>
-            )}
-
-            <Pressable
-                style={withFeedback(styles.row)}
-                onPress={() => setShowPreview(!showPreview)}
-                disabled={busy}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: showPreview }}>
-                <View style={styles.checkbox}>
-                    <Text style={styles.text}>{showPreview ? '✓' : ''}</Text>
-                </View>
-                <Text style={styles.text}>Show preview</Text>
-            </Pressable>
-
-            {showPreview && pattern && <Preview pattern={pattern} pen={pen} />}
-
-            <View style={styles.row}>
-                {showPreview && (
-                    <Pressable style={withFeedback(styles.button)} onPress={generate} disabled={busy}>
-                        <Text style={styles.text}>Generate Pattern</Text>
-                    </Pressable>
-                )}
                 <Pressable
-                    style={withFeedback(styles.button, !canApply && styles.disabled)}
-                    onPress={apply}
-                    disabled={!canApply}>
-                    <Text style={styles.text}>Apply Pattern</Text>
+                    style={withFeedback(styles.button)}
+                    onPress={() => setShowSettings(!showSettings)}
+                    accessibilityState={{ expanded: showSettings }}>
+                    <Text style={styles.text}>Settings {showSettings ? '▲' : '▼'}</Text>
                 </Pressable>
-            </View>
+                {showSettings && (
+                    <View style={styles.section}>
+                        <Choice
+                            title="Width"
+                            items={PEN_WIDTHS}
+                            selected={pen.penWidth}
+                            onSelect={penWidth => setPen({ ...pen, penWidth })}
+                        />
+                        <Choice
+                            title="Colour"
+                            items={PEN_COLORS}
+                            selected={pen.penColor}
+                            onSelect={penColor => setPen({ ...pen, penColor })}
+                        />
+                        <Choice title="Curve smoothness" items={SMOOTHNESS} selected={smooth} onSelect={setSmooth} />
+                        <Choice title="Margin" items={MARGINS} selected={margin} onSelect={setMargin} />
+                        {layers.length > 0 && (
+                            <Choice title="Layer" items={layers} selected={layer} onSelect={setLayer} />
+                        )}
+                    </View>
+                )}
 
-            {progress ? (
-                <ProgressBar progress={progress} />
-            ) : (
-                <Text selectable style={styles.text}>{message}</Text>
-            )}
-        </ScrollView>
+                <Pressable
+                    style={withFeedback(styles.row)}
+                    onPress={() => setShowPreview(!showPreview)}
+                    disabled={busy}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: showPreview }}>
+                    <View style={styles.checkbox}>
+                        <Text style={styles.text}>{showPreview ? '✓' : ''}</Text>
+                    </View>
+                    <Text style={styles.text}>Show preview</Text>
+                </Pressable>
+
+                {showPreview && pattern && <Preview pattern={pattern} pen={pen} />}
+
+                <View style={styles.row}>
+                    {showPreview && (
+                        <Pressable style={withFeedback(styles.button)} onPress={generate} disabled={busy}>
+                            <Text style={styles.text}>Generate Pattern</Text>
+                        </Pressable>
+                    )}
+                    <Pressable
+                        style={withFeedback(styles.button, !canApply && styles.disabled)}
+                        onPress={apply}
+                        disabled={!canApply}>
+                        <Text style={styles.text}>Apply Pattern</Text>
+                    </Pressable>
+                </View>
+
+                {progress ? (
+                    <ProgressBar progress={progress} />
+                ) : (
+                    <Text selectable style={styles.text}>{message}</Text>
+                )}
+            </ScrollView>
+        </>
     );
 }
