@@ -14,6 +14,8 @@
 - Star tiling, Celtic knot, scales and Penrose patterns
 - Zentangle, squiggle, connect-the-dots, sunflower, contour, spirograph and string art patterns
 - Patterns are grouped into Guides, Tilings, Mandalas and Freeform
+- Search bar that filters patterns by name, description or category
+- Going back from a pattern keeps your place in the list
 - Random chord, subdivision and flow field patterns
 - Scrollable card list for choosing a pattern
 - Options for shapes (triangles, arcs, mixed) and tile size
