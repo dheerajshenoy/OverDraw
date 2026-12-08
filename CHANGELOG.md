@@ -23,7 +23,7 @@
 - Scrollable card list for choosing a pattern
 - Options for shapes (triangles, arcs, mixed) and tile size
 - Pen options for width and colour; the preview shows width and colour
-- Option to choose which layer the pattern is added to
+- Option to choose which layer the pattern is added to (not the background layer)
 - Margin option to keep patterns away from the page edges
 - Curve smoothness setting for all patterns drawn with curves
 - Pen, smoothness, margin and layer options are grouped in a collapsible Settings section

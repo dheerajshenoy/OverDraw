@@ -136,7 +136,10 @@ type Layer = { layerId: number; name: string; isCurrentLayer: boolean };
 
 export async function getPageLayers(): Promise<Layer[]> {
     const { path, page } = await getCurrentPage();
-    return check<Layer[]>('getLayers', await PluginFileAPI.getLayers(path, page));
+    const layers = check<Layer[]>('getLayers', await PluginFileAPI.getLayers(path, page));
+    console.log('layers', JSON.stringify(layers));
+    // The note app refuses shapes on the background layer, whose id is negative.
+    return layers.filter(layer => layer.layerId >= 0);
 }
 
 // `layer` is a layerId; null leaves the layer that createElement picks.

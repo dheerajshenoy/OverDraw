@@ -65,7 +65,8 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
         getPageLayers()
             .then(found => {
                 setLayers(found.map(l => ({ label: l.name, value: l.layerId })));
-                setLayer(found.find(l => l.isCurrentLayer)?.layerId ?? null);
+                // If the current layer can't be used (the background), take the main one.
+                setLayer(found.find(l => l.isCurrentLayer)?.layerId ?? 0);
             })
             .catch(error => setMessage(String(error)));
     }, []);
