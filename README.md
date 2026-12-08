@@ -2,6 +2,10 @@
 
 A Supernote plugin that generates patterns on a note page for you to draw over.
 
+![Sample patterns: lotus mandala, Celtic knot, Penrose tiling, star tiling, contour map and scales](docs/patterns.png)
+
+*Rendered from the pattern code, not captured on a device.*
+
 ## Patterns
 
 ### Guides
@@ -65,6 +69,9 @@ A Supernote plugin that generates patterns on a note page for you to draw over.
 4. Tap **Generate Pattern** to preview it, then **Apply Pattern** to add it to the page.
 
 Untick **Show preview** to apply a pattern directly.
+
+**Undo does not remove a pattern.** To be able to remove it, add it to an empty layer,
+then clear or delete that layer.
 
 ## Building
 
