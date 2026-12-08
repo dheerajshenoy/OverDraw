@@ -22,7 +22,8 @@
 - Pen options for width and colour; the preview shows width and colour
 - Option to choose which layer the pattern is added to
 - Margin option to keep patterns away from the page edges
-- Pen, margin and layer options are grouped in a collapsible Settings section
+- Curve smoothness setting for all patterns drawn with curves
+- Pen, smoothness, margin and layer options are grouped in a collapsible Settings section
 - Buttons turn gray while pressed
 - Plugin icon, and the side button is labelled Overdraw
 - OverDraw header at the top of the plugin screen

@@ -1,4 +1,5 @@
 // Drawing guides and doodle prompts.
+import { steps } from './curves';
 import { circle, keep, lineThrough, open, point, random } from './generators';
 import type { Point, Shape } from './shapes';
 
@@ -35,8 +36,9 @@ export function goldenSpiral(width: number, height: number, squares: number): Sh
         // The arc turns around one corner of the square.
         const cx = turn === 1 || turn === 0 ? x : x + side;
         const cy = turn === 1 || turn === 2 ? y : y + side;
-        shapes.push(open(Array.from({ length: 17 }, (_, k) => {
-            const angle = (turn - 1 + k / 16) * (Math.PI / 2);
+        const count = steps(16);
+        shapes.push(open(Array.from({ length: count + 1 }, (_, k) => {
+            const angle = (turn - 1 + k / count) * (Math.PI / 2);
             return point(cx + side * Math.cos(angle), cy + side * Math.sin(angle));
         })));
 
@@ -125,8 +127,9 @@ export function squiggles(width: number, height: number, columns: number): Shape
             });
             const [a, b, c, d] = [spot(), spot(), spot(), spot()];
             // A cubic Bezier curve through four random control points.
-            const path: Point[] = Array.from({ length: 17 }, (_, i) => {
-                const t = i / 16;
+            const count = steps(16);
+            const path: Point[] = Array.from({ length: count + 1 }, (_, i) => {
+                const t = i / count;
                 const u = 1 - t;
                 const mix = (p: number, q: number, r: number, s: number) =>
                     u * u * u * p + 3 * u * u * t * q + 3 * u * t * t * r + t * t * t * s;

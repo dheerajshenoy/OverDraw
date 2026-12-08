@@ -1,4 +1,6 @@
 // Decorative patterns to ink, fill or colour.
+import { steps } from './curves';
+import { simplify } from './simplify';
 import { circle, clipLine, keep, open, point, random } from './generators';
 import type { Point, Shape } from './shapes';
 
@@ -22,8 +24,9 @@ export function zentangle(width: number, height: number, strings: number): Shape
         const a = edge(side);
         const b = edge((side + 1 + Math.floor(random(0, 3))) % 4);
         const bend = { x: random(0, w), y: random(0, h) };
-        shapes.push(open(Array.from({ length: 25 }, (_, k) => {
-            const p = lerp(lerp(a, bend, k / 24), lerp(bend, b, k / 24), k / 24);
+        const count = steps(24);
+        shapes.push(open(Array.from({ length: count + 1 }, (_, k) => {
+            const p = lerp(lerp(a, bend, k / count), lerp(bend, b, k / count), k / count);
             return point(p.x, p.y);
         })));
     }
@@ -76,8 +79,9 @@ export function celticKnot(width: number, height: number, unit: number): Shape[]
             // Both edges of a ribbon bending from `a` to `b` towards the tile's centre.
             const bend = (a: Point, b: Point) => {
                 for (const side of [-gap, gap]) {
-                    shapes.push(open(Array.from({ length: 9 }, (_, k) => {
-                        const t = k / 8;
+                    const count = steps(8);
+                    shapes.push(open(Array.from({ length: count + 1 }, (_, k) => {
+                        const t = k / count;
                         const p = lerp(lerp(a, { x: 0, y: 0 }, t), lerp({ x: 0, y: 0 }, b, t), t);
                         // Shift sideways, at right angles to the curve.
                         const dx = (1 - t) * -a.x + t * b.x;
@@ -166,8 +170,9 @@ export function scales(width: number, height: number, radius: number): Shape[] {
                 }
                 run = [];
             };
-            for (let i = 0; i <= 32; i++) {
-                const angle = (i * Math.PI) / 16;
+            const count = steps(32);
+            for (let i = 0; i <= count; i++) {
+                const angle = (i * 2 * Math.PI) / count;
                 const p = point(
                     centre.x + radius * size * Math.cos(angle),
                     centre.y + radius * size * Math.sin(angle),
@@ -274,7 +279,7 @@ export function contours(width: number, height: number, levels: number): Shape[]
                 }
             }
         }
-        shapes.push(...join(segments).map(open));
+        shapes.push(...join(segments).map(path => simplify(open(path), 1)));
     }
     return shapes;
 }
@@ -327,9 +332,9 @@ export function spirograph(width: number, height: number, lobes: number): Shape[
         const wheel = wheels[Math.floor(random(0, wheels.length))];
         const arm = wheel * random(0.6, 1.2);
         const scale = (max * size) / (lobes - wheel + arm);
-        const steps = 30 * Math.max(wheel, lobes - wheel);
-        return Array.from({ length: steps }, (_, i) => {
-            const t = (i / steps) * 2 * Math.PI * wheel;
+        const count = steps(30 * Math.max(wheel, lobes - wheel));
+        return Array.from({ length: count }, (_, i) => {
+            const t = (i / count) * 2 * Math.PI * wheel;
             const spin = ((lobes - wheel) / wheel) * t;
             return point(
                 width / 2 + scale * ((lobes - wheel) * Math.cos(t) + arm * Math.cos(spin)),

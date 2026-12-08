@@ -1,8 +1,8 @@
 import { Element, PluginCommAPI, PluginFileAPI, PluginNoteAPI } from 'sn-plugin-lib';
 import { ApiResponse, getCurrentPage } from './utils';
 import { hexCells, voronoiCells } from './voronoi';
+import { steps } from './curves';
 import { mazeWalls } from './maze';
-import { simplify } from './simplify';
 import type { Point, Shape } from './shapes';
 
 function check<T>(label: string, response: unknown) {
@@ -21,7 +21,8 @@ export type TruchetOptions = { shapes: 'triangles' | 'arcs' | 'mixed'; tileSize:
 export type PenOptions = { penType: number; penWidth: number; penColor: number };
 
 // A quarter disc: the centre corner, then points along a curve between its two neighbours.
-function quarterArc(centre: Point, a: Point, b: Point, segments = 8): Point[] {
+function quarterArc(centre: Point, a: Point, b: Point): Point[] {
+    const segments = steps(8);
     const points = [centre];
     for (let i = 0; i <= segments; i++) {
         const t = (i / segments) * (Math.PI / 2);
@@ -39,10 +40,9 @@ async function build(margin: number, make: (width: number, height: number) => Sh
     const { width, height } = await getCurrentPage();
     const move = (p: Point) => ({ x: p.x + margin, y: p.y + margin });
     const start = Date.now();
-    const shapes = make(width - 2 * margin, height - 2 * margin)
-        // Fewer points means a faster preview and insert. 1 page pixel is not visible.
-        .map(shape => simplify(shape, 1))
-        .map(shape => (Array.isArray(shape) ? shape.map(move) : { ...shape, centre: move(shape.centre) }));
+    const shapes = make(width - 2 * margin, height - 2 * margin).map(shape =>
+        Array.isArray(shape) ? shape.map(move) : { ...shape, centre: move(shape.centre) },
+    );
     console.log(`generate: ${Date.now() - start} ms, ${shapes.length} shapes`);
     return { width, height, shapes };
 }

@@ -1,3 +1,5 @@
+import { steps } from './curves';
+import { simplify } from './simplify';
 import type { Circle, Point, Shape } from './shapes';
 
 export const random = (min: number, max: number) => min + Math.random() * (max - min);
@@ -148,20 +150,23 @@ function mandalaKit(width: number, height: number) {
 
     // A pointed leaf from radius `inner` to `outer`, widest in the middle.
     const leaf = (inner: number, outer: number, angle: number, spread: number): Point[] => {
+        const count = steps(8);
         const side = (sign: number) =>
-            Array.from({ length: 9 }, (_, i) => {
-                const t = i / 8;
+            Array.from({ length: count + 1 }, (_, i) => {
+                const t = i / count;
                 return polar(inner + (outer - inner) * t, angle + sign * spread * Math.sin(Math.PI * t));
             });
         return [...side(1), ...side(-1).slice(1, -1).reverse()];
     };
 
     // A rounded arch standing on the `inner` radius.
-    const arch = (inner: number, outer: number, angle: number, span: number): Point[] =>
-        open(Array.from({ length: 13 }, (_, i) => {
-            const t = i / 12;
+    const arch = (inner: number, outer: number, angle: number, span: number): Point[] => {
+        const count = steps(12);
+        return open(Array.from({ length: count + 1 }, (_, i) => {
+            const t = i / count;
             return polar(inner + (outer - inner) * Math.sin(Math.PI * t), angle + (t - 0.5) * span);
         }));
+    };
 
     // A circle in the middle of the band, small enough not to touch its neighbours.
     const bead = (inner: number, outer: number, angle: number, step: number): Circle => {
@@ -320,9 +325,10 @@ export function lotusMandala(width: number, height: number, symmetry: number): S
 
     // The outline of a petal: wide at the base, pointed at the tip.
     const outline = (tip: number, angle: number, spread: number): Point[] => {
+        const count = steps(24);
         const side = (sign: number) =>
-            Array.from({ length: 25 }, (_, i) => {
-                const t = i / 24;
+            Array.from({ length: count + 1 }, (_, i) => {
+                const t = i / count;
                 return polar(base + (tip - base) * t, angle + sign * spread * (1 - t ** 3));
             });
         return [...side(1), ...side(-1).reverse().slice(1)];
@@ -409,7 +415,7 @@ export function flowField(width: number, height: number, count: number): Shape[]
             path.push(point(x, y));
         }
         if (path.length > 1) {
-            curves.push(open(path));
+            curves.push(simplify(open(path), 1));
         }
     }
     return curves;

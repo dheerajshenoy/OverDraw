@@ -4,6 +4,7 @@ import { PluginManager } from 'sn-plugin-lib';
 import { getPageLayers, insertPattern, Pattern, PenOptions } from './pattern';
 import { Choice } from './Choice';
 import { Preview } from './Preview';
+import { setSmoothness } from './curves';
 import { styles, withFeedback } from './styles';
 import { useRemembered } from './useRemembered';
 
@@ -28,6 +29,14 @@ const MARGINS = [
     { label: 'Large', value: 200 },
 ];
 
+// Multiplies the number of straight lines in each curve.
+const SMOOTHNESS = [
+    { label: 'Rough', value: 0.5 },
+    { label: 'Medium', value: 1 },
+    { label: 'Smooth', value: 2 },
+    { label: 'Very smooth', value: 4 },
+];
+
 // Everything the pattern screens share: pen options, preview and buttons.
 export function PatternScreen({ onBack, options, createPattern, children }: {
     onBack: () => void;
@@ -38,7 +47,7 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
     // Kept apart from the pattern options: changing the pen keeps the same shapes.
     // penType is required by the library but has no visible effect, so it stays fixed.
     const [pen, setPen] = useRemembered<PenOptions>('pen', { penType: 10, penWidth: 200, penColor: 0x00 });
-    const [made, setMade] = useState<{ options: unknown; margin: number; pattern: Pattern } | null>(null);
+    const [made, setMade] = useState<{ options: unknown; margin: number; smooth: number; pattern: Pattern } | null>(null);
     const [message, setMessage] = useState('');
     const [busy, setBusy] = useState(false);
     const [showPreview, setShowPreview] = useRemembered('showPreview', true);
@@ -59,8 +68,11 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
 
     const [margin, setMargin] = useRemembered('margin', 0);
 
+    const [smooth, setSmooth] = useRemembered('smoothness', 1);
+
     // A preview made with different options is outdated, so hide it.
-    const pattern = made && made.options === options && made.margin === margin ? made.pattern : null;
+    const current = made && made.options === options && made.margin === margin && made.smooth === smooth;
+    const pattern = current ? made.pattern : null;
 
     // With the preview on, you have to see a pattern before applying it.
     const canApply = !busy && (!showPreview || pattern !== null);
@@ -80,13 +92,18 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
         }
     };
 
+    const create = () => {
+        setSmoothness(smooth);
+        return createPattern(margin);
+    };
+
     const generate = () => run(async () => {
-        setMade({ options, margin, pattern: await createPattern(margin) });
+        setMade({ options, margin, smooth, pattern: await create() });
     });
 
     const apply = () => run(async () => {
         // Without a preview there may be nothing generated yet, so make one now.
-        await insertPattern(pattern ?? (await createPattern(margin)), pen, layer);
+        await insertPattern(pattern ?? (await create()), pen, layer);
         PluginManager.closePluginView();
     });
 
@@ -118,6 +135,7 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
                         selected={pen.penColor}
                         onSelect={penColor => setPen({ ...pen, penColor })}
                     />
+                    <Choice title="Curve smoothness" items={SMOOTHNESS} selected={smooth} onSelect={setSmooth} />
                     <Choice title="Margin" items={MARGINS} selected={margin} onSelect={setMargin} />
                     {layers.length > 0 && (
                         <Choice title="Layer" items={layers} selected={layer} onSelect={setLayer} />
