@@ -140,7 +140,14 @@ export async function getPageLayers(): Promise<Layer[]> {
 }
 
 // `layer` is a layerId; null leaves the layer that createElement picks.
-export async function insertPattern({ shapes }: Pattern, pen: PenOptions, layer: number | null) {
+export type Progress = { done: number; label: string }; // done is from 0 to 1
+
+export async function insertPattern(
+    { shapes }: Pattern,
+    pen: PenOptions,
+    layer: number | null,
+    onProgress: (progress: Progress) => void,
+) {
     const { path, page } = await getCurrentPage();
     const elements: Element[] = [];
 
@@ -166,16 +173,27 @@ export async function insertPattern({ shapes }: Pattern, pen: PenOptions, layer:
     try {
         // Create a batch at once instead of waiting for each one in turn.
         const BATCH = 20;
+        let shown = -1;
         for (let i = 0; i < shapes.length; i += BATCH) {
+            // Creating the shapes fills the first 70% of the bar. Only redraw every
+            // tenth, as each redraw takes time on an e-ink screen.
+            const tenth = Math.floor((i / shapes.length) * 10);
+            if (tenth > shown) {
+                shown = tenth;
+                onProgress({ done: (i / shapes.length) * 0.7, label: `Preparing ${i} of ${shapes.length} shapes` });
+            }
             elements.push(...(await Promise.all(shapes.slice(i, i + BATCH).map(createOne))));
         }
 
         log('createElement');
 
+        onProgress({ done: 0.7, label: 'Saving the note' });
         // Save first so reloading doesn't drop unsaved handwriting.
         check('saveCurrentNote', await PluginNoteAPI.saveCurrentNote());
+        onProgress({ done: 0.8, label: 'Adding to the page' });
         check('insertElements', await PluginFileAPI.insertElements(path, page, elements));
         log('insertElements');
+        onProgress({ done: 0.95, label: 'Reloading the page' });
         check('reloadFile', await PluginCommAPI.reloadFile());
         log('reloadFile');
     } finally {

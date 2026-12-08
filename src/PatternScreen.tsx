@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { PluginManager } from 'sn-plugin-lib';
-import { getPageLayers, insertPattern, Pattern, PenOptions } from './pattern';
+import { getPageLayers, insertPattern, Pattern, PenOptions, Progress } from './pattern';
 import { Choice } from './Choice';
 import { Preview } from './Preview';
 import { setSmoothness } from './curves';
+import { markUsed, PatternId } from './library';
+import { ProgressBar } from './ProgressBar';
 import { styles, withFeedback } from './styles';
 import { useRemembered } from './useRemembered';
 
@@ -50,6 +52,8 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
     const [made, setMade] = useState<{ options: unknown; margin: number; smooth: number; pattern: Pattern } | null>(null);
     const [message, setMessage] = useState('');
     const [busy, setBusy] = useState(false);
+    const [progress, setProgress] = useState<Progress | null>(null);
+    const patternId = useContext(PatternId);
     const [showPreview, setShowPreview] = useRemembered('showPreview', true);
     const [showSettings, setShowSettings] = useRemembered('showSettings', false);
 
@@ -89,6 +93,7 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
             setMessage(String(error));
         } finally {
             setBusy(false);
+            setProgress(null);
         }
     };
 
@@ -103,7 +108,8 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
 
     const apply = () => run(async () => {
         // Without a preview there may be nothing generated yet, so make one now.
-        await insertPattern(pattern ?? (await create()), pen, layer);
+        await insertPattern(pattern ?? (await create()), pen, layer, setProgress);
+        await markUsed(patternId);
         PluginManager.closePluginView();
     });
 
@@ -171,7 +177,11 @@ export function PatternScreen({ onBack, options, createPattern, children }: {
                 </Pressable>
             </View>
 
-            <Text selectable style={styles.text}>{message}</Text>
+            {progress ? (
+                <ProgressBar progress={progress} />
+            ) : (
+                <Text selectable style={styles.text}>{message}</Text>
+            )}
         </ScrollView>
     );
 }

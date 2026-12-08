@@ -15,6 +15,9 @@
 - Zentangle, squiggle, connect-the-dots, sunflower, contour, spirograph and string art patterns
 - Patterns are grouped into Guides, Tilings, Mandalas and Freeform
 - Search bar that filters patterns by name, description or category
+- Star patterns to keep them in a Favourites section
+- Recently used section with the last four patterns applied
+- Progress bar while a pattern is inserted
 - Going back from a pattern keeps your place in the list
 - Random chord, subdivision and flow field patterns
 - Scrollable card list for choosing a pattern

@@ -59,7 +59,8 @@ A Supernote plugin that generates patterns on a note page for you to draw over.
 ## Usage
 
 1. Open a note and start the plugin from the side button.
-2. Pick a pattern, using the search bar if you like, and set its options.
+2. Pick a pattern, using the search bar if you like, and set its options. Tap the star
+   on a card to add it to your favourites.
 3. Optionally open **Settings** to choose the line width, colour, curve smoothness, margin and layer.
 4. Tap **Generate Pattern** to preview it, then **Apply Pattern** to add it to the page.
 

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { StatusBar, StyleSheet, Text, View, Pressable, ScrollView, TextInput } from 'react-native';
 import { PluginManager } from 'sn-plugin-lib';
 import { TruchetScreen } from './src/TruchetScreen';
@@ -8,6 +8,7 @@ import { MazeScreen } from './src/MazeScreen';
 import { CatalogScreen } from './src/CatalogScreen';
 import { CATALOG, CATEGORIES, Category } from './src/catalog';
 import { withFeedback } from './src/styles';
+import { loadLibrary, PatternId, toggleFavourite, useLibrary } from './src/library';
 
 // Patterns with their own screen. Simpler ones are listed in src/catalog.ts.
 const PATTERNS = [
@@ -37,6 +38,22 @@ function App(): React.JSX.Element {
         `${p.title} ${p.description} ${p.category}`.toLowerCase().includes(wanted),
     );
 
+    const { favourites, recent } = useLibrary();
+    useEffect(() => {
+        loadLibrary();
+    }, []);
+
+    // In the order of `ids`, skipping any that no longer exist.
+    const byId = (ids: string[]) => ids.flatMap(id => PATTERNS.filter(p => p.id === id));
+    const sections = [
+        // The shortcuts are hidden while searching, so each match appears once.
+        ...(wanted ? [] : [
+            { title: 'Favourites', patterns: byId(favourites) },
+            { title: 'Recently used', patterns: byId(recent) },
+        ]),
+        ...CATEGORIES.map(category => ({ title: category, patterns: found.filter(p => p.category === category) })),
+    ].filter(section => section.patterns.length > 0);
+
     return (
         <View style={styles.container}>
             <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
@@ -46,7 +63,9 @@ function App(): React.JSX.Element {
             </Pressable>
 
             {open ? (
-                <open.Screen onBack={() => setOpenId(null)} />
+                <PatternId.Provider value={open.id}>
+                    <open.Screen onBack={() => setOpenId(null)} />
+                </PatternId.Provider>
             ) : (
                 <>
                     <TextInput
@@ -68,12 +87,21 @@ function App(): React.JSX.Element {
                         // Lets a card be tapped while the keyboard is open.
                         keyboardShouldPersistTaps="handled">
                         {found.length === 0 && <Text style={styles.cardText}>No patterns found</Text>}
-                        {CATEGORIES.filter(category => found.some(p => p.category === category)).map(category => (
-                            <React.Fragment key={category}>
-                                <Text style={styles.category}>{category}</Text>
-                                {found.filter(p => p.category === category).map(p => (
+                        {sections.map(section => (
+                            <React.Fragment key={section.title}>
+                                <Text style={styles.category}>{section.title}</Text>
+                                {section.patterns.map(p => (
                                     <Pressable key={p.id} style={withFeedback(styles.card)} onPress={() => setOpenId(p.id)}>
-                                        <Text style={styles.cardTitle}>{p.title}</Text>
+                                        <View style={styles.cardTop}>
+                                            <Text style={[styles.cardTitle, styles.grow]}>{p.title}</Text>
+                                            <Pressable
+                                                style={withFeedback(styles.star)}
+                                                onPress={() => toggleFavourite(p.id)}
+                                                accessibilityLabel={`Favourite ${p.title}`}
+                                                accessibilityState={{ selected: favourites.includes(p.id) }}>
+                                                <Text style={styles.cardTitle}>{favourites.includes(p.id) ? '★' : '☆'}</Text>
+                                            </Pressable>
+                                        </View>
                                         <Text style={styles.cardText}>{p.description}</Text>
                                     </Pressable>
                                 ))}
@@ -121,6 +149,9 @@ const styles = StyleSheet.create({
     category: { width: '100%', fontSize: 28, fontWeight: '700', color: '#000000' },
     card: { width: '48%', padding: 24, gap: 12, borderWidth: 2, borderRadius: 16 },
     cardTitle: { fontSize: 32, fontWeight: '600', color: '#000000' },
+    cardTop: { flexDirection: 'row', alignItems: 'flex-start' },
+    grow: { flex: 1 },
+    star: { paddingHorizontal: 12, borderRadius: 8 },
     cardText: { fontSize: 24, color: '#000000' },
 });
 
